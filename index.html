@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Realm Companion</title>
 <meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-rc-v1.png">
 <link rel="icon" type="image/png" href="icon-rc-v1.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>window.RC_OFFLINE=1</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Realm Companion">
 <meta name="theme-color" content="#1a2013">
@@ -89,6 +91,7 @@ summary::-webkit-details-marker{display:none}summary::after{content:"+";font:700
 .tgt{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.tgt .b{text-align:left;min-height:62px}
 #app.duo{max-width:1280px}
 @media(min-width:800px){.cols,.cols.rev{display:grid;grid-template-columns:1fr 1fr;align-items:start}.duo .b{min-height:48px}.duo .sm{min-height:44px}.duo .flowbox{max-width:760px;margin:auto}}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -441,6 +444,153 @@ Object.assign(FACS.ser,{
  manif:[]});
 WHY.yS[1][1]="Choose a target you can see and reach, then follow the steps.";
 const REACT={H:"You can unbind spells and Rally a unit.",M:"Once they've moved everything, you can Redeploy a unit.",S:"You can use Covering Fire. If you're shot at, All-out Defence is offered during the attack.",C:"You can Counter-charge with one unit.",F:"Your units fight too. Take turns, one unit each. The other player picks first.",E:"You can use any end-of-turn abilities listed here."};
+/* ===== FULLER ABILITY TEXT (replaces "check the card") ===== */
+{const all=Object.values(FACS).flatMap(f=>f.units),T=(id,n,t)=>{const a=all.find(u=>u.id===id)?.ab.find(a=>a.n===n);if(!a)throw Error("no ability "+id+" "+n);a.t=t};
+T("skv-skreech","Thirteen-Headed One","Pick one, each once per battle, until your next turn. For friends within 13\": +1 to cast (Masterclan), +1 to charge (Verminus), +1 to hit when shooting (Skryre), +1 to chant (Pestilens), +1 Rend in melee (Eshin), or heal D3 on each Moulder unit.");
+T("skv-skreech","The Dreaded Thirteenth Spell","Cast 7: roll 13 dice. Each 5+ is 1 mortal damage to the target and returns 1 slain Clanrat to a unit within 13\".");
+T("skv-thanquol","Terrible Madness","Cast 7: an enemy within 13\" can't use commands until your next turn. Roll a die for each of its models. Each 6 is 1 mortal damage.");
+T("skv-vizzik","The Death Frenzy","Prayer, needs 8: an enemy within 13\" gets -1 melee Attacks until your next turn, or a friendly Skaven infantry unit can fight twice (Strike-last after the first). On 12+, pick 2 targets.");
+T("skv-corruptor","Lord of Great Plagues","When a friendly Pestilens Priest rolls a natural 6 to chant, pick one: a target takes D3 mortal damage after each move for the battle; re-roll Pestilens chants for the battle; or 2D3 mortal damage to an enemy within 13\".");
+T("std-karkadrak","Drive the Legions Forward","Once per battle: he and up to 2 Warriors of Chaos units within 12\" (not Heroes or cavalry) get +2 to charge rolls this turn.");
+T("std-abraxia","Warlord of the First Circle","Varanguard within 12\" don't get Strike-last from Relentless Killers.");
+T("std-abraxia","Gorbolga the Accurs'd","Roll a die. 1: she takes 1 damage. 2: nothing. 3 to 5: +1 damage this turn. 6: +1 damage and Crit (Mortal) this turn.");
+T("std-archaon","Three-Headed Titan","Pick one. Filth-spewer: roll a die per model (7 at most) in an enemy within 6\", 1 mortal damage on each 3+. Skull-gorger: if a die beats an enemy's Health, slay 1 model and heal that much. Spell-eater: on a 2+, remove a manifestation within 12\".");
+T("std-archaon","The Slayer of Kings","If 2 or more attacks against the same Hero roll a natural 6 to wound, that Hero is destroyed.");
+T("std-belakor","The Dark Master","Pick an enemy he can see. Until your next turn, roll a die each time it uses an ability. On a 3+, that ability does nothing.");
+T("obr-katakros","Supreme Lord","He must not be in combat. Spend discipline points equal to the Health of a unit in combat within 12\". It can fight twice, with Strike-last after the first.");
+T("obr-boneshaper","Boneshaper","If not in combat, bring back a destroyed Mortek Guard or Triaxes unit at half strength within 12\". It uses up his spell.");
+T("obr-vokmortian","Voice of Nagash","In the enemy hero phase, pick an enemy unit within 12\". Other enemy units can't boost it with special abilities this turn.");
+T("obr-arkhan","Curse of Years","Cast 7: roll 10 dice at an enemy within 12\". Each 6 is 1 point, and high rolls earn more dice. 8 or more points destroys the unit. Otherwise it takes that much mortal damage.");
+T("obr-nagash","Hand of Dust","Hide a die in one hand. Your opponent picks a hand. If it's empty, an enemy Hero or Monster in combat with him is destroyed.");
+T("obr-nagash","Invocation of Nagash","Cast 7, and he can cast it more than once. Within 18\": D3 mortal damage to an enemy; or a friendly Death unit returns 3 Health of models or gets a 5+ ward until your next turn.");
+T("ser-slann","Will of the Slann","Cast 6: until your next turn, while he contests an objective, friendly units within 9\" of him count as contesting it too.");
+T("ser-soa-slann","Cometary Alignment","Pick a battle round. At its start, both players' fury becomes 7. The round after, both become 1.");
+T("ser-kroak","Might of the Old Ones","Cast 7: pick one boost for each asterism, for a unit within 12\". Enemies in combat pay 1 extra CP for commands; 5+ ward; +1 to charge; or +3\" to pile in near a Slann.");
+T("ser-engine","Cosmic Engine","For friends within 12\", by asterism. Coils of Sotek: +3 control. Rays of Chotec: +1 to run. Jaws of Itzl: +1 to wound in combat if they didn't charge. Eye of Tepok: +1 to unbind.");
+T("ser-scar-carno","Devour","Roll 1 die against an enemy in combat, or 3 if it has 10 or more models. Each roll above its Health slays a model. Heal 1 for each one slain.");
+}
+/* ===== WHO CAN BE IN WHOSE REGIMENT =====
+"*" any unit, WORD a keyword, "#Name" a named unit, "1:" at most one, "@Name" one Hero of that kind. */
+const RO={},SUB={};
+{const R=(f,ids,o,sub)=>ids.split(" ").forEach(i=>{RO[f+"-"+i]=o.split(",");if(sub)SUB[f+"-"+i]=sub});
+R("skv","claw-gnaw clawlord","VERMINUS","Overclaw");R("skv","archwarlock","1:@Overclaw&SKRYRE,1:#Clanrats,SKRYRE","Overclaw");R("skv","deathmaster crixxit","1:#Clanrats,ESHIN","Overclaw");
+R("skv","moulder","1:#Clanrats,MOULDER","Overclaw");R("skv","bombardier engineer galvaneer","1:#Clanrats,SKRYRE","Overclaw");R("skv","ppriest furnace","1:#Clanrats,PESTILENS");
+R("skv","greyseer krittok skreech thanquol corruptor soa-corruptor deceiver warbringer warpseer vizzik bell soa-bell sog-bell","1:@Overclaw,*");
+R("std","marshal","1:MONSTER,#Chaos Legionnaires,DAEMON","Ruinous Champion");R("std","lord-mount karkadrak soa-karkadrak lord","1:@Ruinous Champion,*","Ruinous Champion");R("std","sorcerer","1:@Ruinous Champion,1:MONSTER,WARRIORS OF CHAOS","Ruinous Champion");
+R("std","exalted","1:MONSTER,WARRIORS OF CHAOS","Ruinous Champion");R("std","myrmidon","#Ogroid Theridons,MONSTER,DAEMON","Ruinous Champion");R("std","chieftain chieftain-steed warqueen","1:@Oathsworn,1:MONSTER,DARKOATH","Oathsworn");
+R("std","gunnar","#Singri Brand,DARKOATH");R("std","prince abraxia sog-abraxia archaon","1:@Ruinous Champion,*");R("std","eternus","1:@Ruinous Champion,*","Eternus");R("std","belakor","1:@Ruinous Champion|Eternus,*");R("std","gaunt gaunt-disc","*");
+R("obr","zandtos kavalos chariot-liege","1:@Mortisan Vizier,*","Legion Subcommander");R("obr","katakros vokmortian soa-vokmortian arkhan nagash","1:@Legion Subcommander,1:@Mortisan Vizier,*");
+R("obr","mortek-liege","1:@Mortisan Vizier,1:#Mortek Crawler,INFANTRY","Legion Subcommander");R("obr","boneshaper soulmason soulreaper","1:#Gothizzar Harvester,INFANTRY","Mortisan Vizier");R("obr","ossifector","1:#Gothizzar Harvester,1:#Mortek Crawler,INFANTRY","Mortisan Vizier");R("obr","sog-boneshaper","1:#Gothizzar Harvester,INFANTRY");
+R("ser","tetaxi kroak starseer slann soa-slann oldblood-carno sog-oldblood scar-carno","1:@Favoured Spawning,*");R("ser","ripper-chief terradon-chief","1:#Terrawings,SKINK","Favoured Spawning");R("ser","scar-agg scar","1:@Favoured Spawning,SAURUS","Favoured Spawning");
+R("ser","soa-scar-agg astrolith","SAURUS","Favoured Spawning");R("ser","starpriest sunblood troglodon","*","Favoured Spawning");R("ser","steg-chief","*")}
+
+/* ===== SUMMONING LISTS ANY ARMY CAN TAKE ===== */
+const UNIV=[["Primal Energy",[["The Burning Head",5,"A flying skull that breathes fire. It hurts itself a little each time it shoots."],["Ravenak's Gnashing Jaws",7,"Charges in and bites. After charging, roll 10 dice: each 5+ is 1 mortal damage."],["Emerald Lifeswarm",6,"Heals a friendly unit within 3\" by 3."]]],
+["Forbidden Power",[["Shards of Valagharr",6,"Two pieces. Enemies near them can't fly, and can't be set up within 9\"."],["Horrorghast",6,"Shoots, and can stop a unit using commands."],["Lauchon the Soulseeker",7,"Ferries a friendly infantry Wizard Hero across the table for 1 mortal damage."],["Soulscream Bridge",6,"Two pieces. Teleports a unit from near one end to near the other."]]],
+["Morbid Conjuration",[["Soulsnare Shackles",6,"Three pieces. Each hurts and slows an enemy within 3\"."],["Malevolent Maelstrom",6,"Charges up as spells are cast and models die, then explodes. Friends get hurt too."],["Suffocating Gravetide",8,"Sweeps over units. Roll a die per model, and each 5+ is 1 mortal damage."],["Purple Sun of Shyish",8,"-1 to save for all units within 3\", yours included."]]],
+["Aetherwrought Machineries",[["Chronomantic Cogs",6,"With a Wizard within 3\": re-roll charges, or -1 to hit your Wizards, within 12\"."],["Aethervoid Pendulum",6,"Swings in a straight line, damaging enemies it crosses."],["Quicksilver Swords",6,"12 attacks, and wards don't work against them."]]],
+["Twilit Sorceries",[["Geminids of Uhl-Gysh",7,"Two pieces. Enemies within 3\" can't use commands."],["Umbral Spellportal",7,"Two pieces. A Wizard within 3\" can cast through the other end."],["Prismatic Palisade",7,"A wall of light. Units can't be shot through it."]]],
+["Krondspine Incarnate",[["Krondspine Incarnate of Ghur",8,"A huge beast with 12 Health that hunts other summoned things. Banishing it only deals 6 damage."]]]];
+const OWNLORE={skv:"Manifestations of Doom",std:"Manifestations of Malevolence",obr:"Horrors of the Necropolis"};
+
+/* ===== SPEARHEAD ===== */
+const SPEAR={},SPU=[];
+{const mk=(id,fac,n,o,units)=>{const ids=[];units.forEach(a=>{const[uid,ct,...r]=a;const f={units:[]};FACS.__t=f;U("__t",uid,...r);const u=f.units[0];u.id="sp-"+id+"-"+uid;u.pts=0;SPU.push(u);for(let i=0;i<ct;i++)ids.push(u.id)});delete FACS.__t;SPEAR[id]={fac,n,units:ids,...o}};
+/* unit: id, how many units, name, points(0), models, move, health, save, control, ward, 0, keywords, weapons, abilities */
+const rat=["clanrats",2,"Clanrats",0,10,"6",1,5,1,0,0,"INFANTRY,REINFORCEMENTS",["m|Rusty Blade|2|4|5|0|1"],["aE*|Seething Swarm|Return D3 slain models."]];
+const seer=["greyseer",1,"Grey Seer",0,1,"6",5,6,2,0,0,"HERO,WIZARD (1),INFANTRY",["m|Warpstone Staff|3|4|4|1|D3"],["yH*|Will of the Horned Rat|Roll a die for a unit within 13\". On a 3+, add the roll to its control until your next turn.","yH*|Wither|Cast 6: an enemy within 13\" takes D3 mortal damage."]];
+mk("gf","skv","Gnawfeast Clawpack",{lv:"Fast and forgiving. A good first army.",traits:["yDB|The Lurking Vermintide|Hold one unit in reserve, in the tunnels. It is destroyed if it hasn't arrived by the end of round 3.","yM*|Gnawhole Ambush|Bring the tunnel unit on within 6\" of a corner of the board, more than 9\" from every enemy."],
+ reg:["ySB|Warpstone-Laced Bullets|One ranged weapon gets Crit (Mortal) this phase.","yMp|Too Quick to Hit-Hit|Your units take no damage when they retreat."],
+ enh:["yMp|Lead the Seething Horde|Reinforcements can arrive within 13\" of your general instead.","aFp|Warpstone Charm|Enemies in combat with your general get -1 to save.","ySp|Skryre Connections|Your general's Ratling Pistol has 2D6 Attacks instead of D6.","aFp|Cloak of Stitched Victories|Your general has a 5+ ward."]},
+ [["clawlord",1,"Clawlord on Gnaw-beast (general)",0,1,"9",7,4,2,6,0,"HERO,CAVALRY",["r|Ratling Pistol|10|D6|3|3|1|1|sic critW","m|Warpforged Halberd|5|3|4|1|2","m|Gnaw-beast's Chisel Fangs|4|4|3|1|D3|comp"],["aFp|Cornered Rat|While damaged, the halberd gets +3 Attacks."]],seer,
+ ["engineer",1,"Warlock Engineer",0,1,"6",5,5,2,0,0,"HERO,INFANTRY",["r|Warplock Musket|24|2|3|3|2|D3|critW","m|Warpforged Dagger|3|4|4|0|2"],["yS*|More-More Warp Energy!|If he hasn't moved this turn, roll a die as he shoots. 2+: damage becomes 3. 1: he takes D3 mortal damage."]],rat,
+ ["ogors",1,"Rat Ogors",0,3,"6",4,5,1,0,0,"INFANTRY",["r|Warpfire Gun (1 model)|10|2D6|2|4|2|1|sic","m|Claws, Blades and Fangs|5|4|3|1|2"],["aFB|Unleashed Warp-Fury|They take D3 mortal damage, then get +1 melee Attacks this phase."]]]);
+mk("ws","skv","Warpspark Clawpack",{lv:"Lots of guns behind a wall of rats.",traits:["tM*|Always Three Clawsteps Ahead|One of your units that isn't in combat can make a normal move."],
+ reg:["tSB|Warpstone-Laced Armour|When your Stormfiends are attacked, they get a 5+ ward for the rest of the turn. Works in combat too.","aEp|Endless Swarm of Rats|Seething Swarm returns D6 Clanrats instead of D3."],
+ enh:["aFp|Skilled Manipulator|Your general has a 4+ ward while within 1\" of Clanrats.","aFB|Cage of Warp Lightning|Roll a die at an enemy within 6\". 2+: Strike-last this phase. 1: your general takes 1 mortal damage.","yH*|Skitterleap|Cast 6: move your general anywhere more than 6\" from enemies. They can't move next phase.","aF*|Scurry Away|On a 3+, your general retreats with no damage."]},
+ [[...seer.slice(0,2),"Grey Seer (general)",...seer.slice(3)],["stormfiends",1,"Stormfiends",0,3,"6",6,4,2,0,0,"INFANTRY",["r|Ratling Cannons (1 model)|15|3D6|4|3|1|1","r|Windlaunchers (1 model)|15|3|4|3|2|D3","m|Shock Gauntlets (1 model)|4|4|2|1|2","m|Clubbing Blows (2 models)|4|4|2|0|2"],["aFp|Shock Gauntlets|Each natural 6 to hit with Shock Gauntlets counts as D6 hits."]],
+ ["wlc",1,"Warp Lightning Cannon",0,1,"3",8,4,2,0,0,"WAR MACHINE",["r|Warp Lightning Blast|20|2D6|4|0|0|1|hitM","m|Crew's Teeth and Knives|D6|4|5|0|1"],["ySp|Warp Lightning Blast|All attacks hit one target. Each hit is 1 mortal damage."]],rat]);
+mk("bl","std","Bloodwind Legion",{lv:"Few models, tough armour, simple rules.",traits:["yM*|Dreaded Arrival|Your Chaos Knights start in reserve. From round 2, set them up in your territory within 1\" of a board edge and more than 6\" from enemies.","aE1|Eye of the Gods|Pick a unit that destroyed an enemy this turn, or is on an objective they don't control and not in combat. Roll a die, and it keeps the gift. 1: nothing. 2: 6+ ward. 3: +1 to run. 4: -1 to wound it. 5: +1 Rend in melee. 6: your choice."],hold:["knights"],
+ reg:["aEp|Fierce Conquerors|+3 control for your Chaos Warriors units.","aRB|The Dread Banner|Start of round 1: roll on the Eye of the Gods table for a Chaos Warriors unit."],
+ enh:["aFp|Mark of Khorne|+1 Rend for your general's weapons if he charged.","aFp|Mark of Nurgle|-1 to wound your general in combat.","yMB|Mark of Tzeentch|Move another unit to within 6\" of your general, more than 6\" from enemies.","aFp|Mark of Slaanesh|Your general has Strike-first."]},
+ [["lord",1,"Chaos Lord (general)",0,1,"5",6,3,2,0,0,"HERO,INFANTRY",["m|Reaperblade|5|3|3|1|2|critM"],["yH*|Favoured of the Pantheon|On a 4+, roll on the Eye of the Gods table for him.","aF*|Iron-Willed Champion|On a 2+, another unit within 12\" gets +1 to hit this phase."]],
+ ["chariot",1,"Chaos Chariot",0,1,"10",7,4,2,0,0,"WAR MACHINE",["m|Chaos War-flail|6|3|3|0|1","m|Driver's Lashing Whip|2|4|4|0|1","m|Warhorses' Trampling Hooves|4|5|3|0|1|comp"],["yC*|Swift Death|If it charged, an enemy within 1\" takes D3 mortal damage on a 2+."]],
+ ["warriors",2,"Chaos Warriors",0,5,"5",2,3,1,0,0,"INFANTRY",["m|Rune-etched Halberd|2|3|3|1|1"],["aFp|Bringers of Desolation|+1 to wound enemies on an objective you don't control."]],
+ ["knights",1,"Chaos Knights",0,5,"10",4,3,1,0,0,"CAVALRY",["m|Cursed Lance|3|3|3|1|1|charge","m|Trampling Hooves|2|5|3|0|1|comp"],["aFp|Impaling Charge|+1 Rend on Cursed Lances if they charged. The app adds this for you."]]]);
+mk("dr","std","Darkoath Raiders",{lv:"Fast and fierce, with units that come back.",traits:["yH1|Oaths of Darkness|Show your opponent a battle tactic card from your hand. If you score it this turn, keep the card aside. You can still use its command later."],
+ reg:["aF1|Rage of Arkhar|A unit in combat gets +1 Attacks and +1 Rend this turn. Not Companion weapons.","yM1|Fearless Invaders|A unit can retreat with no damage and still charge."],
+ enh:["aFp|Bloodthirsty Blade|Your general's axe has Rend 2.","yC*|Champion of Raids|Another unit within 12\" can re-roll charge rolls this turn.","aFp|Godshadow Talisman|Your general has a 4+ ward.","aRp|Fell Ritualist|When you draw cards, draw 1 extra, then put 1 back under the deck."]},
+ [["warqueen",1,"Darkoath Warqueen (general)",0,1,"5",5,5,2,5,0,"HERO,INFANTRY",["m|Rune-etched Axe|5|4|3|1|2|critM"],["yH*|Oath of Supremacy|A unit within 12\" gets +1 to hit until your next turn."]],
+ ["savagers",1,"Darkoath Savagers",0,10,"5",1,5,1,0,0,"INFANTRY",["m|Darkoath Weapons|2|4|3|0|1|critM"],["yH*|Visions of Glory|If the Godspeaker is alive, roll 8 dice. Each 4+ is a re-roll for this unit's hit, wound, run or save rolls until your next turn."]],
+ ["fellriders",1,"Darkoath Fellriders",0,5,"12",3,5,1,0,0,"CAVALRY,REINFORCEMENTS",["m|Fellrider Blades|2|4|3|0|1|charge","m|Warsteed's Hooves|2|5|3|0|1|comp"],["tSp|Swift Attackers|-1 to hit when shooting at them."]],
+ ["marauders",1,"Darkoath Marauders",0,10,"5",1,5,1,0,0,"INFANTRY,REINFORCEMENTS",["m|Raider Weapons|2|4|3|0|1"],["aFp|Glorious Death|When one is slain in combat, a 5+ deals 1 mortal damage back."]]]);
+mk("kv","obr","Kavalos Vanguard",{lv:"All speed and charging. Hit and run.",traits:["yMp|Calculated Feint|Your cavalry take no damage when they retreat.","yH1|Kavalos Lance|One unit can move across enemy models this turn, as if it could fly."],
+ reg:["yMB|Feigned Retreat|This turn, your units can charge even after retreating.","aFB|Reinforced Constructs|A unit has a 5+ ward this turn."],
+ enh:["aFp|Mighty Archaeossian|Your general has a 5+ ward.","yM*|Imperious Commander|On a 3+, a unit within 12\" gets +2\" Move this turn.","aFp|Murderous Blade|Your general's blade has Crit (2 Hits).","aF*|Cold Savagery|If your general is in combat and didn't charge, on a 3+ a unit within 12\" gets +1 Rend this turn."]},
+ [["kavalos",1,"Liege-Kavalos (general)",0,1,"10",7,3,2,6,0,"HERO,CAVALRY",["m|Commander's Blade|5|3|4|1|2|charge","m|Steed's Hooves, Teeth and Tails|4|5|3|0|1|comp"],["yH*|Signal the Advance|On a 3+, a unit within 12\" gets +1 to charge rolls this turn."]],
+ ["deathriders",2,"Kavalos Deathriders",0,5,"10",3,4,1,6,0,"CAVALRY",["m|Kavalos Blade|3|3|4|1|1","m|Steed's Hooves and Teeth|2|5|3|0|1|comp"],["aF*|Wheel About|If they charged, on a 3+ they can move again, ending out of combat."]],
+ ["teratic",1,"Teratic Cohort",0,8,"7",1,5,1,6,0,"BEAST,REINFORCEMENTS",["m|Cohort Weapons|2|3|4|1|1"],["aM*|Bone-Deep Savagery|Move 3\". They must move into combat if they can."]]]);
+mk("te","obr","Tithe-reaper Echelon",{lv:"A slow, solid wall that mends itself.",rd:2,hold:["guard"],traits:["aRp|Ossiarch Commands|You get 2 discipline points each round. The abilities marked with a cost use them.","yM*|Contingent Arrival|One Mortek Guard unit starts in reserve. From round 3, set it up within 3\" of a board edge and more than 6\" from enemies.","aF$|Nadirite Assault|A Mortek Guard unit gets Crit (2 Hits) this phase.","yM$|Reknit Construct|Your general heals D3 on a unit within 12\" that isn't in combat, or returns D3 Health of models if it has no damage.","yC$|Deathrider Wedge|Deathriders can charge across infantry. On a 2+, one unit they crossed takes D3 mortal damage."],
+ reg:["aF$|Impenetrable Ranks|Once per battle: +1 to a unit's ward rolls this phase.","yM$|Re-form Ranks|Once per battle: a Mortek Guard unit retreats with no damage."],
+ enh:["yH*|Empower Nadirite Weapons|Cast 5: a Mortek Guard unit within 12\" gets +1 Rend until your next turn.","aFp|Murderous Drive|Your general's scythe has Crit (2 Hits).","yM*|Unstoppable Commander|On a 2+, a Mortek Guard unit within 12\" gets +3\" Move this phase.","aFp|Marrowpact|After your general fights, heal them by the damage dealt."]},
+ [["soulreaper",1,"Mortisan Soulreaper (general)",0,1,"5",5,4,2,6,0,"HERO,WIZARD (1),INFANTRY",["m|Soulreaper Scythe|3|4|3|2|2"],["yH*|Drain Vitality|Cast 6: an enemy within 18\" gets -1 to hit until your next turn."]],
+ ["guard",2,"Mortek Guard",0,10,"4",1,4,1,6,0,"INFANTRY",["m|Nadirite Spear|2|3|4|0|1|antiCharge"],["aFp|Nadirite Assault|Spend a discipline point for Crit (2 Hits)."]],
+ ["deathriders",1,"Kavalos Deathriders",0,5,"10",3,4,1,6,0,"CAVALRY",["m|Nadirite Spear|3|3|4|1|1|charge","m|Steed's Hooves and Teeth|2|5|3|0|1|comp"],["yCp|Deathrider Wedge|Spend a discipline point to charge across infantry."]],
+ ["harvester",1,"Gothizzar Harvester",0,1,"6",10,4,5,6,0,"MONSTER",["r|Death's Head Maw|12|4|4|4|1|1","m|Soulcrusher Bludgeons|6|4|2|2|2","m|Ossified Hooves and Tail|4|4|3|1|2"],["aFp|Bone Harvest|Gain a bone point each time an enemy model in combat with it dies (6 at most).","aE*|Repair Construct|Roll a die for each bone point. Each 4+ returns a model to a Mortek Guard unit within 6\". Then lose the points."]]]);
+mk("me","obr","Mortisan Elite",{lv:"Very few models, all of them nasty.",hold:["archai"],traits:["yM1|Dread Descent|Your Morghast Archai start in reserve. From round 2, set them up anywhere more than 6\" from enemies.","yM*|Relentless Discipline: move|Roll a die (+1 within 12\" of your general). On a 4+, a unit gets +2\" Move this phase.","yC*|Relentless Discipline: charge|Roll a die (+1 within 12\" of your general). On a 4+, a unit gets +1 to charge.","aF*|Relentless Discipline: combat|Roll a die (+1 within 12\" of your general). On a 4+, a unit gets +1 to wound or a 5+ ward this phase."],
+ reg:["aFp|Peerless Cohesion|Once per turn, use Relentless Discipline a second time in a phase on another unit.","aFp|Immaculate Generalship|+1 to your discipline rolls."],
+ enh:["yH*|Shard Storm|Cast 7: roll a die for each model in an enemy within 12\". Each 5+ is 1 mortal damage.","aFp|Lode of Saturation|-1 Rend for melee attacks against your general.","yH*|Mend Constructs|Cast 6: heal D3 on a unit within 12\".","yEB|Helm of Tyranny|On a 3+, an enemy within 12\" gets -3 control this turn."]},
+ [["ossifector",1,"Mortisan Ossifector (general)",0,1,"5",5,4,2,6,0,"HERO,WIZARD (1),INFANTRY",["m|Ossified Talons|3|4|4|0|2"],["yH*|Refined Creations|Cast 5: a unit within 12\" gets Crit (2 Hits) in melee until your next turn."]],
+ ["immortis",1,"Immortis Guard",0,3,"5",4,3,1,6,0,"INFANTRY",["m|Dread Halberd|3|3|3|1|2"],["aFp|Soulbound Protectors|Your general has a 5+ ward while within 3\" of this unit."]],
+ ["stalkers",1,"Necropolis Stalkers",0,3,"6",4,4,1,6,0,"INFANTRY",["m|Stalker Blades|4|3|3|2|1"],["aF*|Switch Aspects|Pick one this turn: enemies get -1 to hit them, or wards don't work against their attacks."]],
+ ["archai",1,"Morghast Archai",0,2,"10",6,3,2,6,0,"INFANTRY,FLY",["m|Spirit Weapons|3|3|2|2|3"],["aFp|Heralds of Nagash|+1 to discipline rolls for them when more than 12\" from your general."]]]);
+const war=["warriors",2,"Saurus Warriors",0,5,"5",2,4,1,0,0,"INFANTRY,SAURUS",["m|Celestite Club|2|3|3|1|1"],["aFp|Ordered Cohorts|+1 to save rolls while on an objective you control."]];
+mk("sw","ser","Starscale Warhost",{lv:"One giant dinosaur and its friends. Great fun to learn with.",traits:["aF*|Beast of the Dark Jungles|If your general is in combat, pick one. Jaws: if a die beats an enemy's Health, slay 1 model. Roar: an enemy loses D6 control this turn."],
+ reg:["aE*|Predatory Fighters|Roll a die for each enemy unit in combat with you. On a 3+, it takes 1 mortal damage.","aFp|Temple-City Guardians|Your units have a 6+ ward while wholly in your territory."],
+ enh:["aE*|Sotek's Gaze|Roll a D6 and add it to your general's control this turn.","aFp|Blade of Realities|+1 Rend on your general's Relic Celestite Weapon.","tMB|Ancient Strategist|A unit within 12\" of your general makes a normal move.","ySp|The Wrath of Chotec|Your general's Sunbolt Gauntlet has 6 Attacks instead of D6."]},
+ [["oldblood",1,"Oldblood on Carnosaur (general)",0,1,"10",14,4,5,0,0,"HERO,MONSTER",["r|Sunbolt Gauntlet|12|D6|3|3|1|1|sic","m|Relic Celestite Weapon|5|3|3|1|2","m|Carnosaur's Massive Jaws|3|4|2|2|3|comp"],["aFp|Battle Damaged|At 10+ damage, the Massive Jaws drop to 1 Attack.","yH*|Ancient Warlord|Another unit within 12\" gets +1 to charge until your next turn."]],war,
+ ["krox",1,"Kroxigor",0,3,"5",6,4,2,0,0,"INFANTRY",["m|Drakebite Maul|4|4|2|1|2"],["aFp|Brutal Blows|Crit (2 Hits) against units of 5 or more models."]]]);
+mk("sb","ser","Sunblooded Prowlers",{lv:"Half the army ambushes from round 3. Trickier to play.",hold:["huanchi","huanchi","chotec"],traits:["yM*|Hidden Hunters|Your Hunters of Huanchi and Spawn of Chotec start in reserve. From round 3, set them up anywhere more than 6\" from enemies.","aE1|Vengeance of Azyr|Roll a die for each enemy unit in combat with your Saurus. On a 4+, it takes 1 mortal damage."],
+ reg:["yH1|Scaled Aegis|On a 3+, a Saurus unit has a 6+ ward until your next turn.","yS1|Followers of Huanchi|On a 3+, a Skink unit's shooting gets Crit (Auto-wound) this turn."],
+ enh:["yH*|Instinctive Commander|On a 3+, a unit within 12\" that isn't in combat makes a normal move.","aF*|Venomite Swarm|Roll a D3 at an enemy in combat with your general. 2+: that much mortal damage. 1: remove the Venomites token.","aF*|Savage Mauling|An enemy in combat with your general can't use wards this turn.","aE*|Blessed by the Old Ones|If your general was destroyed, on a 2+ set up one Sunblood more than 6\" from enemies."]},
+ [["sunblood",1,"Sunblood Pack (general)",0,3,"5",3,4,1,0,0,"HERO,INFANTRY,SAURUS",["m|Celestite Weapons|3|3|3|1|2"],["aFp|Scaled Protectors|While the Sunblood is alive, ignore the first damage each phase, and +1 control.","yH*|Savage Bellow|On a 3+, a unit within 12\" gets Crit (2 Hits) this turn."]],war,
+ ["huanchi",2,"Hunters of Huanchi",0,5,"8",1,6,1,0,0,"INFANTRY,SKINK",["r|Dartpipe|10|2|3|3|0|1","m|Feeble Claws|1|4|5|0|1"],["aS*|Star-Venom|On a 2+, an enemy they damaged with dartpipes gets -1 to wound in combat this turn."]],
+ ["terrawings",1,"Terrawings",0,3,"12",2,5,1,0,0,"BEAST,FLY,REINFORCEMENTS",["m|Snapping Beaks|3|4|4|0|1|comp"],["aF*|Nerve-Shredding Screeches|On a 4+, an enemy in combat with them gets -1 to hit this turn."]],
+ ["chotec",1,"Spawn of Chotec",0,1,"5",8,5,1,0,0,"BEAST,SKINK",["r|Glob of Flame Acid|16|1|4|2|2|D3+3|comp","m|Fiery Maw|3|3|3|2|3|comp"],["aEp|Sun Acolytes|3 tokens, each worth +1 control. A natural 1 to save removes one."]]]);
+}
+/* cards: name, how to score it (1 point), when you can use the command instead, what the command does */
+const SPC=[["War of Attrition","More enemy units than yours were destroyed this turn, and at least one was.","One of your units gets Strike-first."],["Raid","One of your units is wholly in enemy territory and not in combat.","Protect a unit against Rend."],["Take the Flanks","You have a unit within 3\" of each short edge.","A unit moves up to D6\"."],["Take Without Warning","You took an objective your opponent held at the start of the turn, and your units there didn't fight.","A unit being attacked gets a 5+ ward."],["Hold Ground","You have more models than the enemy on the large terrain feature in your territory.","Heal D6 on one of your Heroes."],["Cut Off the Head","The enemy general was slain this turn. Or they died earlier, and you destroyed something this turn.","A unit charges, even out of turn."],["The Ignax Dais","You control the Ignax objective.","Re-roll a charge."],["The Behemat Dais","You control the Behemat objective.","A Hero throws a bolt. On a 2+, it deals D3 mortal damage."],["The Dracothion Dais","You control the Dracothion objective.","A unit goes to ground. Only natural 6s hit it, but it gets Strike-last."],["Raze","You have units within 3\" of the long edge in enemy territory.","A Hero adds a D6 to their control."],["Attack on Two Fronts","You control 2 objectives your opponent held at the start of the turn.","Bring back a destroyed unit with D3 models."],["Do Not Waver","One of your units fought this turn, and none of yours were destroyed.","A unit that retreats can return slain models."]];
+const RECL="The underdog picks 2 objectives. Each one you control at the end of your turn is worth 1 extra point.";
+const TWIST={Aqshy:[["Ring of Fire","The underdog picks an objective. Nobody can control it this round, and units there take D3 mortal damage each turn."],["Let the Blood Flow","1 extra point for each enemy unit you destroy in your turn. The underdog picks a unit to get +1 to hit in combat."],["Bloodmarked","Each player's unit is marked. 1 extra point if the enemy's marked unit is destroyed this round."],["Reclaim Aqshy",RECL],["Mount the Attack","1 extra point for each objective you take that the enemy held at the start of your turn. The underdog picks a unit to get Charge (+1 Damage)."],["Wreathed in Smoke","One objective is covered in smoke. Units on it are only hit by natural 6s."]],
+Ghyran:[["Reclaim Ghyran",RECL],["Alarielle's Blessing","The underdog picks: one unit gets a 6+ ward (or +1 to its ward), or heal D3 on up to 3 units."],["Take the Land","1 extra point if you have more models on the large terrain in enemy territory. The underdog gets +1 to wound units on large terrain."],["Grasping Vines","The underdog picks an enemy unit. Its Move is halved and it rolls one fewer charge die."],["The Grandfather's Blessing","The underdog picks an enemy unit: -1 to its saves, or it can't use wards."],["Lifespring","One objective is a lifespring: 1 extra point if you control it at the end of your turn. Units on it heal 1."]]};
+const SPLAN={n:"Spearhead",tw:[],sc:[["You control at least 1 objective",1],["You control 2 or more objectives",1],["You control more objectives than your opponent",1]]};
+const WHYS={yH:["Magic and special powers come first.",["Use the abilities listed below.","Check if one of your cards has a command you want to use."],"Boost a unit before it does anything else this turn."],
+ yM:["Get your units onto objectives, and line up shooting and charges.",["Pick a unit and choose what it does.","Bring back a destroyed unit if you can. It's listed below when you can.","Keep each model within ½\" of another in its unit. Units of 7 or more need two others that close."],"There are only a few units each, so an empty objective is a gift."],
+ tH:["Your opponent uses their powers.",["Check if they target any of your units."],"You can use a card's command in their turn too, if it fits."],tM:["Your opponent moves.",["Let them move everything."],"Watch which objectives they leave empty."],
+ tC:["Your opponent charges.",["Mark any of your units that are now in combat."],"Your units get to fight back next phase."]};
+const REACTS={H:"Check if a spell or power targets you.",M:"Watch which objectives they leave empty.",S:"If you're shot at, roll your saves when asked.",C:"Any unit they charge will get to fight back.",F:"Your units fight too. Take turns, one unit each. The other player picks first.",E:"You can use any end-of-turn abilities listed here."};
+RULES.splice(RULES.length-1,0,["Spearhead",["A smaller, quicker game. You use the units from one Spearhead box, on a 30\" by 22\" board, for 4 rounds.","There are no command points. You each hold 3 battle tactic cards. Score a card for 1 point at the end of your turn, or use its command instead. Never both.","At the end of your turn: 1 point for controlling an objective, 1 for two or more, and 1 for having more than your opponent.","A twist card changes the rules each round.","Units marked Reinforcements can come back once after being destroyed."]]);
+
+/* ===== PRACTICE BATTLE ===== */
+/* Each step: title, text (may use the state L), positions on a 30 x 22 board, and what the button does. */
+const LESSON=[
+ {t:"Your first battle",x:()=>"You command 5 Chaos Warriors. The enemy has 10 Clanrats. The gold circle is an objective. Whoever controls it scores points, and points win games.",b:"Let's go"},
+ {t:"Your turn has six parts",x:()=>"Hero, movement, shooting, charge, combat, end of turn. Always in that order. First is the <b>hero phase</b>, for magic and special powers. Your Warriors have neither, so you move on. Skipping a phase is completely normal.",b:"Next: movement"},
+ {t:"Movement phase",x:()=>"Warriors can move 5\". They could also <b>run</b>: roll a die and add it to the 5\". But a unit that runs can't charge this turn, and you want to charge. What will you do?",ch:[["Move 5\"","move"],["Run","run"]]},
+ {t:"Movement phase",x:L=>L.ran?`You rolled a ${L.run}, so you could go ${5+L.run}". But then you'd be stuck out there, unable to charge, with 10 rats waiting. Let's undo that and just move.`:"Good. You're closer, and you can still charge. You stayed more than 3\" away, because a normal move can't end that close to an enemy.",b:"Next: shooting"},
+ {t:"Shooting phase",x:()=>"Units with ranged weapons can shoot now. Warriors believe bows are for cowards, so there's nothing to do here.",b:"Next: charge"},
+ {t:"Charge phase",x:()=>"The rats are 6\" away. Roll 2D6. If the total gets you within ½\" of them, you're in. A 6 or more will do it.",r:"charge",b:"Roll 2D6"},
+ {t:"Charge phase",x:L=>`You rolled ${L.c1} and ${L.c2}, making <b>${L.c1+L.c2}</b>. `+(L.c1+L.c2>=6?"That's enough. In you go!":"That's short, so in a real game you'd stay put. You'd be allowed one re-roll by spending a command point on <b>Forward to Victory</b>. Let's say you did, and it worked."),b:"Next: combat"},
+ {t:"Combat phase: hit",x:()=>"Your 5 Warriors have 2 attacks each, and the leader gets 1 extra. That's 11 dice. You need a <b>3 or more</b> to hit.",r:"hit",b:"Roll 11 dice"},
+ {t:"Combat phase: wound",x:L=>`<b>${L.hit} hit.</b> Now see if they hurt. Roll those ${L.hit} dice again. You need a <b>3 or more</b> to wound.`,r:"wound",b:"Roll to wound"},
+ {t:"Combat phase: their save",x:L=>`<b>${L.wound} wounded.</b> The rats now try to save. They normally need a 5+. Your weapons have <b>Rend 1</b>, which makes it 1 harder, so they need a 6.`,r:"save",b:"They roll saves"},
+ {t:"Combat phase: damage",x:L=>`They saved ${L.saved}, so <b>${L.dead} got through</b>. Each does 1 damage, and a rat has 1 Health. ${L.dead} ${L.dead===1?"rat is":"rats are"} gone. ${10-L.dead} left.`,b:"Now they hit back"},
+ {t:"Combat phase: your saves",x:L=>`Both sides fight in every combat phase. The ${10-L.dead} remaining rats attack, and ${L.back} ${L.back===1?"attack gets":"attacks get"} past their hit and wound rolls. ${L.back?`Your save is <b>3+</b>, and rusty weapons have no Rend.`:"You don't even need to save. Good armour, bad rats."}`,r:"mysave",b:"Roll your saves"},
+ {t:"Combat phase: your saves",x:L=>`You saved ${L.back-L.took}, and ${L.took} got through. Each Warrior has 2 Health, so it takes 2 damage to remove one. ${L.took>1?`You lose ${Math.floor(L.took/2)}.`:"Nobody falls."}`,b:"Next: end of turn"},
+ {t:"End of turn: who holds it?",x:L=>`Count the <b>Control</b> of models within 3" of the objective. Your Warriors have 1 each, plus 1 for the banner: ${5-Math.floor(L.took/2)+1}. The rats have 1 each plus 1: ${10-L.dead+1}. The higher total controls it.`,q:L=>5-Math.floor(L.took/2)>10-L.dead?0:5-Math.floor(L.took/2)<10-L.dead?1:2,ch:[["You","0"],["The rats","1"],["Neither, it's a tie","2"]]},
+ {t:"End of turn: who holds it?",x:L=>`${L.right?"Exactly right.":"Not quite."} It's ${[ "you, and that's worth points","the rats, so you score nothing from it yet","a tie, so nothing changes" ][L.ans]}. This is why cheap units in big numbers matter: rats lose fights but win objectives.`,b:"What happens next?"},
+ {t:"Then it's their turn",x:()=>"They go through the same six phases. From round 2, you both roll off to see who goes first. So a player can go second, then first: a <b>double turn</b>. It's the scariest thing in the game. Always ask what happens if they get one.",b:"Finish"},
+ {t:"That's Age of Sigmar",x:()=>"You moved, charged, hit, wounded, saved and fought over an objective. Everything else is extra rules on top of that. The app walks you through each one as it comes up.<br><br>For your first real game, try a <b>Spearhead</b>. It's the same game with fewer models.",end:1}];
 
 </script>
 <script>
@@ -448,9 +598,9 @@ const REACT={H:"You can unbind spells and Rally a unit.",M:"Once they've moved e
 {
 const KEY="realm-companion-1";
 const newList=()=>({size:2000,regs:[],aux:[],form:0,ht:["",""],art:["",""],ban:["",""],tac:["",""],extra:0});
-let S={fac:"",tab:"play",lists:{},game:null,hist:[],next:1,duo:0,d:["skv","std"]};
+let S={fac:"",tab:"play",lists:{},game:null,hist:[],next:1,duo:0,kind:"full",sp:["gf","bl"],own:{},d:["skv","std"]};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.lists)S=o}catch(e){}
-const FK4=Object.keys(FACS);const fill=o=>{o.lists=o.lists||{};FK4.forEach(f=>{if(!o.lists[f])o.lists[f]=newList()});if(!Array.isArray(o.d)||!FACS[o.d[0]]||!FACS[o.d[1]])o.d=["skv","std"];if(!o.hist)o.hist=[];return o};fill(S);
+const FK4=Object.keys(FACS);const fill=o=>{o.lists=o.lists||{};FK4.forEach(f=>{if(!o.lists[f])o.lists[f]=newList()});if(!Array.isArray(o.d)||!FACS[o.d[0]]||!FACS[o.d[1]])o.d=["skv","std"];if(!o.hist)o.hist=[];if(!o.own)o.own={};if(!o.kind)o.kind="full";if(!Array.isArray(o.sp)||!SPEAR[o.sp[0]]||!SPEAR[o.sp[1]])o.sp=["gf","bl"];return o};fill(S);
 if(S.game&&S.game.v!==2){const g=S.game;Object.assign(g,{v:2,simple:0,role:"",bp:{},atk:null,tg:null,pop:null,under:false,at:g.at>=3?g.at+1:g.at===1?3:g.at});if(!PLANS.some(p=>p.n===g.plan))g.plan=""}
 if(S.game){const g=S.game;g.rd=g.rd||0;g.ast=g.ast??1;g.me=g.me||""}
 const undo=[];let open={},ui={add:null,q:"",uk:"",menu:false,sure:"",calc:{},roll:null,cast:null};
@@ -459,7 +609,7 @@ const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=
 /* Two players share one game. P says whose side we are drawing or changing: 0 or 1.
    For side 1, G() is a mirror: "my" units, points and turns are player 2's. */
 let P=0;
-const SIDE=new Set("fac u size form ht art ban fury rage gn da eye rp rd ast dep used act under vlog bp tdone pop tg".split(" "));
+const SIDE=new Set("fac u size form ht art ban fury rage gn da eye rp rd ast dep used act under vlog bp tdone pop tg sp reg enh hand deck ml lored".split(" "));
 const flipA=a=>new Proxy(a,{get:(t,k)=>k==="0"?t[1]:k==="1"?t[0]:t[k],set:(t,k,v)=>{t[k==="0"?1:k==="1"?0:k]=v;return true}});
 const MIR={tp:"otp",otp:"tp",tac:"otac",otac:"tac",me:"foe",foe:"me"},SW={a:"d",d:"a",me:"them",them:"me"};
 const views=new WeakMap();
@@ -469,9 +619,11 @@ const on=(i,f)=>{const o=P;P=i;try{return f()}finally{P=o}};
 const duo=()=>!!(S.game&&S.game.duo);
 const sideOf=k=>k&&k[0]==="v"?1:0;
 const FK=()=>S.game&&S.tab==="play"?G().fac:S.fac;
-const F=()=>FACS[FK()],L=()=>S.lists[S.fac];
+const sh=()=>!!(S.game&&S.tab==="play"&&S.game.sh);
+const spF=(id,rg,en)=>{const p=SPEAR[id],q=FACS[p.fac];return{n:p.n,units:[],traits:[...p.traits,p.reg[rg||0],p.enh[en||0]],forms:[["",""]],spells:[],prayers:[],manif:[]}};
+const F=()=>{if(sh()){const g=G();return spF(g.sp,g.reg,g.enh)}return FACS[FK()]},L=()=>S.lists[S.fac];
 const pname=i=>i?S.game.foe||(S.game.duo?"Player 2":"Your opponent"):S.game.me||(S.game.duo?"Player 1":"You");
-const UD={};for(const k in FACS)FACS[k].units.forEach(u=>UD[u.id]=u);
+const UD={};for(const k in FACS)FACS[k].units.forEach(u=>UD[u.id]=u);SPU.forEach(u=>UD[u.id]=u);
 const has=(u,k)=>u.kw.some(x=>x===k||x.startsWith(k+" ("));
 const d6=()=>1+Math.floor(Math.random()*6);
 let tt;const toast=t=>{$("toast").textContent=t;$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),2400)};
@@ -490,23 +642,52 @@ function issues(l,f){const o=[],a=allU(l),t=total(l,f);
  if(t>l.size)o.push(`You are ${t-l.size} points over.`);
  a.forEach(x=>{if(uPts(x)>l.size/2)o.push(`${UD[x.id].n} costs more than half your points, which isn't allowed.`)});
  if(l.regs.length>5)o.push("You can have at most 5 regiments.");
- l.regs.forEach((r,i)=>{const n=r.u.length-1,m=i===0?4:3;if(n>m)o.push(`Regiment ${i+1} has ${n} units after its Hero. The most is ${m}.`)});
+ l.regs.forEach((r,i)=>{const bad=misfit(r.u.map(x=>x.id));if(bad.length)o.push(`${UD[r.u[0].id].n} can't lead ${[...new Set(bad)].join(" or ")} in regiment ${i+1}. Move them to another regiment or make them auxiliary.`);const n=r.u.length-1,m=i===0?4:3;if(n>m)o.push(`Regiment ${i+1} has ${n} units after its Hero. The most is ${m}.`)});
  const seen={};a.forEach(x=>{const u=UD[x.id];if(has(u,"UNIQUE")){if(seen[x.id]===1)o.push(`${u.n} is unique, so you can only take one.`);seen[x.id]=(seen[x.id]||0)+1}});
  if(a.some(x=>has(UD[x.id],"WARMASTER"))&&l.regs[0]&&!has(UD[l.regs[0].u[0].id],"WARMASTER"))o.push("A Warmaster should be your general. Put them in regiment 1.");
  if(l.tac[0]&&l.tac[0]===l.tac[1])o.push("Pick two different battle tactics cards.");
  return o}
 
+const matchU=(u,q)=>q==="*"||(q[0]==="#"?u.n.startsWith(q.slice(1)):has(u,q));
+/* returns the units that don't fit in this regiment */
+function misfit(ids){const h=UD[ids[0]],o=RO[h.id];if(!o)return[];const left=[];const lim=o.filter(q=>q.startsWith("1:")).map(q=>q.slice(2)),any=o.filter(q=>!q.startsWith("1:")),used={};
+ for(const id of ids.slice(1)){const u=UD[id],hero=has(u,"HERO");
+  if(h.id==="std-gunnar"&&id==="std-singri")continue;
+  if(!hero&&any.some(q=>matchU(u,q)))continue;
+  const i=lim.findIndex((q,i)=>{if(used[i])return false;if(q[0]!=="@")return!hero&&matchU(u,q);const[c,k]=q.slice(1).split("&");return hero&&c.split("|").includes(SUB[id])&&(!k||has(u,k))});
+  if(i>=0){used[i]=1;continue}left.push(u.n)}
+ if(!has(h,"SKRYRE")){for(const k of["WEAPON TEAM","WAR MACHINE"]){const n=ids.slice(1).filter(id=>has(UD[id],k)&&has(UD[id],"SKRYRE"));if(n.length>1)left.push(...n.slice(1).map(i=>UD[i].n))}}
+ return left}
+/* build the best legal list from what you own */
+function autoList(fac,size){const own=S.own,U0=FACS[fac].units.filter(u=>u.pts&&u.id!=="std-gunnar"),box=u=>Math.floor((own[u.id]||0)/u.sz);
+ const heroes=U0.filter(u=>has(u,"HERO")&&box(u)&&RO[u.id]),rest=U0.filter(u=>!has(u,"HERO")&&box(u));if(!heroes.length)return null;
+ const sf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ let best=null,bs=-1;
+ for(let t=0;t<2500;t++){const left={};U0.forEach(u=>left[u.id]=has(u,"UNIQUE")?Math.min(1,box(u)):box(u));let pts=0,regs=[];const hp=sf(heroes.flatMap(u=>Array(Math.min(5,left[u.id])).fill(u))),want=1+Math.floor(Math.random()*Math.min(5,hp.length));
+  hp.sort((a,b)=>has(b,"WARMASTER")-has(a,"WARMASTER"));if(Math.random()<.5&&has(hp[0],"WARMASTER")&&hp.some(h=>!has(h,"WARMASTER"))){const q=hp.filter(h=>!has(h,"WARMASTER"));hp.splice(0,hp.length,...q)}
+  for(const h of hp){if(regs.length>=want)break;if(pts+h.pts>size||h.pts>size/2||!left[h.id])continue;left[h.id]--;pts+=h.pts;const g=[{id:h.id}],max=regs.length?3:4;
+   for(const u of sf([...rest])){for(;;){if(g.length>max||left[u.id]<1)break;let rf=u.rf&&left[u.id]>1&&Math.random()<.4,c=u.pts*(rf?2:1);if(c>size/2||pts+c>size){if(!rf)break;rf=false;c=u.pts;if(pts+c>size)break}if(misfit([...g.map(x=>x.id),u.id]).length)break;g.push({id:u.id,rf});left[u.id]-=rf?2:1;pts+=c}}
+   regs.push(g)}
+  const lone=regs.filter(g=>g.length<2).length,sc=pts-lone*60-regs.length*3;if(sc>bs){bs=sc;best=regs}}
+ return best}
+
 /* ---------- GAME ---------- */
 const mk=(x)=>({k:x.k,id:x.id,rf:!!x.rf,d:0,st:"field",cb:0,pl:""});
-function newGame(){const g=newSide(S.duo?S.lists[S.d[0]]:L(),S.duo?S.d[0]:S.fac);if(!S.duo)return g;
+const spList=id=>({size:0,regs:[{u:SPEAR[id].units.map(u=>inst(u))}],aux:[],form:0,ht:["",""],art:["",""],ban:["",""],tac:["",""],extra:0});
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function spGame(){const ids=S.duo?S.sp:[S.sp[0]],sides=ids.map((id,i)=>{const o=newSide(spList(id),SPEAR[id].fac);const hold=[...(SPEAR[id].hold||[])];o.u.forEach(x=>{const k=x.id.split("-")[2],j=hold.indexOf(k);if(j>=0){hold.splice(j,1);x.st="res"}if(i)x.k="v"+x.k.slice(1)});Object.assign(o,{sp:id,reg:0,enh:0,hand:[],deck:shuf(SPC.map((_,i)=>i)),under:false});return o});
+ const g=sides[0];if(S.duo){g.o=Object.fromEntries([...SIDE].map(k=>[k,sides[1][k]]));g.duo=1}
+ Object.assign(g,{sh:1,simple:1,realm:"Aqshy",tw:{},twd:shuf([0,1,2,3,4,5]),deal:S.duo?1:0});return g}
+function newGame(){if(S.kind==="sp")return spGame();const g=newSide(S.duo?S.lists[S.d[0]]:L(),S.duo?S.d[0]:S.fac);if(!S.duo)return g;
  const o=newSide(S.lists[S.d[1]],S.d[1]),q=k=>k?"v"+k.slice(1):k;o.u.forEach(x=>x.k=q(x.k));["ht","art","ban"].forEach(e=>o[e][1]=q(o[e][1]));
  g.o=Object.fromEntries([...SIDE].map(k=>[k,o[k]]));g.duo=1;g.otac=o.tac;const a=S.lists[S.d[0]].aux.length,b=S.lists[S.d[1]].aux.length;g.fewer=a<b?"me":a>b?"them":"";return g}
-function newSide(l,fac){return{fac,at:0,u:allU(l).map(mk),size:l.size,form:l.form,ht:[...l.ht],art:[...l.art],ban:[...l.ban],tac:[...l.tac],otac:["",""],plan:"",foe:"",fewer:"",r:{},cp:[4,4],vp:[0,0],vlog:{},tp:[0,0],otp:[0,0],tdone:{},used:{},act:{},fury:0,rage:0,gn:0,da:0,eye:"",rp:0,dep:{},v:2,simple:S.hist.length?0:1,role:"",bp:{},atk:null,tg:null,pop:null,under:l.size-total(l,FACS[fac])>=50,rd:0,ast:1,me:"",duo:0}}
+function newSide(l,fac){return{fac,at:0,u:allU(l).map(mk),size:l.size,form:l.form,ht:[...l.ht],art:[...l.art],ban:[...l.ban],tac:[...l.tac],otac:["",""],plan:"",foe:"",fewer:"",r:{},cp:[4,4],vp:[0,0],vlog:{},tp:[0,0],otp:[0,0],tdone:{},used:{},act:{},fury:0,rage:0,gn:0,da:0,eye:"",rp:0,dep:{},v:2,simple:S.hist.length?0:1,role:"",bp:{},atk:null,tg:null,pop:null,ml:0,under:l.size-total(l,FACS[fac])>=50,rd:0,ast:1,me:"",duo:0}}
 const SET=[["ready","Before you start"],["plan","Pick your battleplan"],["table","Set up the table"],["cards","Battle tactics"],["deploy","Deploy your army"],["last","Before round 1"]];
-function queue(g){const q=SET.map(s=>({s:s[0],t:s[1]}));
- for(let r=1;r<=5;r++){q.push({r,p:"R",t:"Start of round "+r});const f=(g.r[r]||{}).first;if(!f)break;
+const NR=()=>S.game&&S.game.sh?4:5,setN=g=>g.sh?SET.filter(s=>s[0]!=="cards"):SET;
+function queue(g){const q=setN(g).map(s=>({s:s[0],t:g.sh&&s[0]==="plan"?"Roles and bonuses":s[1]}));
+ const NR=g.sh?4:5;for(let r=1;r<=NR;r++){q.push({r,p:"R",t:"Start of round "+r});const f=(g.r[r]||{}).first;if(!f)break;
   for(const w of f==="me"?["y","t"]:["t","y"])for(const p of PH)q.push({r,w,p:p[0],t:p[1]});}
- if((g.r[5]||{}).first)q.push({end:1,t:"Battle over"});return q}
+ if((g.r[NR]||{}).first)q.push({end:1,t:"Battle over"});return q}
 const cur=()=>{const g=S.game,q=queue(g);if(g.at>=q.length)g.at=q.length-1;const c=q[g.at];return P&&c.w?{...c,w:c.w==="y"?"t":"y"}:c};
 const models=x=>UD[x.id].sz*(x.rf?2:1),maxHp=x=>models(x)*UD[x.id].hp;
 const alive=x=>Math.max(0,models(x)-Math.floor(x.d/UD[x.id].hp)),dead=x=>x.d>=maxHp(x);
@@ -514,6 +695,7 @@ const nm=x=>{const u=UD[x.id],same=S.game?on(sideOf(x.k),()=>G().u).filter(y=>y.
 const tk=()=>{const c=cur();return c.r+(c.w||"")},pk=()=>tk()+cur().p;
 const seized=(g,r,who)=>r>1&&g.r[r-1].first!==who&&g.r[r].first===who;
 function under(g,r){/* 0 me, 1 them, -1 nobody */
+ if(g.sh){const s=(g.r[r]||{}).vp||g.vp;return s[0]===s[1]?-1:s[0]<s[1]?0:1}
  for(let i=r;i>1;i--){if(!g.r[i]||!g.r[i].first)continue;const f=g.r[i].first,me=f==="me"?0:1;
   if(seized(g,i,f)){const s=g.r[i].vp||g.vp;if(s[1-me]-s[me]>=11)continue;return 1-me}}
  const s=(g.r[r]||{}).vp||g.vp;return s[0]===s[1]?-1:s[0]<s[1]?0:1}
@@ -540,35 +722,42 @@ function unitRow(x,acts=""){const g=G(),u=UD[x.id],m=maxHp(x),left=Math.max(0,m-
 /* abilities to use now */
 function nowAbs(w,p){const g=G(),f=F(),o=[];
  const ok=a=>a.ph===p&&(a.who==="a"||a.who===w);
- f.traits.map(pab).filter(ok).forEach(a=>o.push({a,src:"Army rule",k:"tr"}));
- const fo=pab(f.forms[g.form][1]);if(ok(fo))o.push({a:fo,src:"Battle formation",k:"fo"});
+ f.traits.map(pab).filter(ok).forEach(a=>o.push({a,src:sh()?"Spearhead rule":"Army rule",k:"tr"}));
+ const fo=f.forms[g.form]&&f.forms[g.form][1]?pab(f.forms[g.form][1]):null;if(fo&&ok(fo))o.push({a:fo,src:"Battle formation",k:"fo"});
  g.u.forEach(x=>{const u=UD[x.id];if(dead(x)&&!/destroyed/.test(u.ab.map(a=>a.t).join()))return;
   u.ab.filter(ok).forEach(a=>{if(dead(x)&&!/destroyed/.test(a.t))return;o.push({a,src:nm(x),k:x.k})})});
  return o}
+const castB=(a,x)=>{const m=a.t.match(/^Cast (\d+)/);if(!m)return"";const id="w"+(x.k+a.n).replace(/[^A-Za-z0-9]/g,""),c=ui.cast&&ui.cast.id===id?ui.cast:null;return`<div class="row" style="margin-top:6px">${btn("cast:"+id+":"+m[1],"Roll 2D6 to cast","sm")}</div>${c?`<b style="color:var(--${c.ok?"acc":"hurt"})">${c.msg}</b>`:""}`};
+/* battle tactic cards (Spearhead) */
+const cardH=(i,b)=>`<div class="ab"><b>${SPC[i][0]}</b><br><b class="soft">Score:</b> ${SPC[i][1]}<br><b class="soft">Or command:</b> ${SPC[i][2]}<div class="row" style="margin-top:6px">${b}</div></div>`;
+function cardBox(w,p){const g=G(),c=cur(),own=S.game.deal,mineTurn=w==="y",k=(duo()?P:0);if(!own)return p==="E"?"":`<details class="c"><summary>Battle tactic cards</summary><p>You can use a card's command when it fits. Then discard it.</p>${SPC.map((_,i)=>cardH(i,"")).join("")}</details>`;
+ if(!g.hand.length&&!ui["h"+k])return`<div class="c"><h3 style="margin-top:0">Cards</h3><p>No cards in hand.</p></div>`;
+ return`<div class="c"><div class="row" style="flex-wrap:nowrap"><h3 style="margin:0;flex:1">Cards: ${g.hand.length} in hand</h3>${btn("hide:"+k,ui["h"+k]?"Hide":"Show my hand","sm")}</div>${ui["h"+k]?g.hand.map(i=>cardH(i,(mineTurn&&p==="E"?btn("csc:"+i,"Completed: +1 point","sm go"):"")+btn("cus:"+i,"Use the command","sm"))).join(""):"<p class=\"soft\">Tap to look. Ask the other player to turn away first.</p>"}</div>`}
 function abList(w,p){const g=G(),l=nowAbs(w,p);if(!l.length)return"";
  const act=l.filter(x=>x.a.fr!=="p"),pas=l.filter(x=>x.a.fr==="p");
  const line=x=>{const a=x.a,one=a.fr==="1"||a.fr==="B",army=a.fr==="1"||(a.fr==="B"&&x.k!=="tr"&&x.k!=="fo"?false:a.fr==="B");
   const key=(a.fr==="B"?"B":tk())+"|"+(a.fr==="1"?"":x.k)+"|"+a.n+(a.fr==="*"?"|"+p:""),us=g.used[key];
-  return`<div class="ab ${us?"u":""}"><div class="row" style="flex-wrap:nowrap"><div style="flex:1"><b>${esc(a.n)}</b><br><span class="soft s">${esc(x.src)}${a.fr==="1"?", once per turn (whole army)":a.fr==="B"?", once per battle":""}</span></div>${a.fr==="p"?"":a.fr==="$"?btn("rds:"+a.n,"Spend 1","sm",g.rd>0?"":"disabled"):btn("use:"+key,us?"Used":"Use","sm",`aria-pressed="${!!us}"`)}</div>${esc(a.t)}</div>`};
+  return`<div class="ab ${us?"u":""}"><div class="row" style="flex-wrap:nowrap"><div style="flex:1"><b>${esc(a.n)}</b><br><span class="soft s">${esc(x.src)}${a.fr==="1"?", once per turn (whole army)":a.fr==="B"?", once per battle":""}</span></div>${a.fr==="p"?"":a.fr==="$"?btn("rds:"+a.n,"Spend 1","sm",g.rd>0?"":"disabled"):btn("use:"+key,us?"Used":"Use","sm",`aria-pressed="${!!us}"`)}</div>${esc(a.t)}${castB(a,x)}</div>`};
  return(act.length?`<div class="c"><h3 style="margin-top:0">Your abilities now</h3>${act.map(line).join("")}</div>`:"")+(pas.length?`<details class="c"><summary>Reminders (${pas.length})</summary>${pas.map(line).join("")}</details>`:"")}
-function cmds(w,p){const g=G(),l=CMD.filter(c=>c.at.includes(w+p));if(!l.length)return"";
+function cmds(w,p){if(sh())return w==="y"&&p==="E"?"":cardBox(w,p);const g=G(),l=CMD.filter(c=>c.at.includes(w+p));if(!l.length)return"";
  return`<div class="c"><h3 style="margin-top:0">Commands: ${duo()?"":"you have "}${g.cp[0]} CP${duo()?" left":""}</h3>${l.map(c=>{const k="C"+pk()+c.n,u=g.used[k];return`<div class="ab ${u?"u":""}"><div class="row" style="flex-wrap:nowrap"><b style="flex:1">${c.n}</b>${btn("cmd:"+c.n,u?"Used":`Spend ${c.cp} CP`,"sm",u||g.cp[0]<c.cp?"disabled":"")}</div>${c.t} <span class="soft">${HINT[c.n]}</span></div>`}).join("")}
  <div class="row eq" style="margin-top:8px">${btn("cp:0:-1","-1 CP","sm")}${btn("cp:0:1","+1 CP","sm")}${duo()?"":btn("cp:1:-1","Foe -1","sm")+btn("cp:1:1","Foe +1","sm")}</div></div>`}
-const learn=p=>`<details class="c"><summary>Explain this phase's rules</summary>${LEARN[p].map(n=>{const q=RULES.find(r=>r[0]===n);return`<h3>${n}</h3><ul>${q[1].map(x=>`<li>${x}</li>`).join("")}</ul>`}).join("")}</details>`;
-const steps=k=>{const q=WHY[k];return`<p style="font-size:18px;font-weight:700;margin-top:0">${q[0]}</p><ol style="padding-left:22px;margin:6px 0">${q[1].map(x=>`<li>${x}</li>`).join("")}</ol><p class="soft"><b>Tip:</b> ${q[2]}</p>`};
-const plan=()=>PLANS.find(p=>p.n===G().plan);
+const learn=p=>`<details class="c"><summary>Explain this phase's rules</summary>${LEARN[p].filter(n=>!(sh()&&/Command points|Fury|Manif|Prayers/.test(n))&&!(G().simple&&n==="Fury and rage")).map(n=>{const q=RULES.find(r=>r[0]===n);return`<h3>${n}</h3><ul>${q[1].map(x=>`<li>${x}</li>`).join("")}</ul>`}).join("")}</details>`;
+const steps=k=>{const q=sh()&&WHYS[k]||WHY[k];return`<p style="font-size:18px;font-weight:700;margin-top:0">${q[0]}</p><ol style="padding-left:22px;margin:6px 0">${q[1].map(x=>`<li>${x}</li>`).join("")}</ol><p class="soft"><b>Tip:</b> ${q[2]}</p>`};
+const plan=()=>S.game.sh?SPLAN:PLANS.find(p=>p.n===G().plan);
 const twist=(w,p,r)=>{const q=plan();if(!q||!season())return"";const u=under(G(),r),l=q.tw.filter(t=>t[2]===p&&!(w==="t"&&"HMF".includes(p)&&p!=="F"));return l.length?`<div class="c"><h3 style="margin-top:0">Battleplan rule: ${esc(q.n)}</h3>${l.map(t=>`<div class="ab"><b>${esc(t[0])}</b>${t[1]==="u"?` <span class="soft s">${u<0?"":duo()?esc(pname(u===P?0:1))+" is the underdog":""}${u>=0&&duo()?"":u===0?"you are the underdog, so this is yours":u===1?"your opponent is the underdog, so this is theirs":"nobody is the underdog this round"}</span>`:""}<br>${esc(t[3])}</div>`).join("")}</div>`:""};
 function power(){const g=G();if(!season())return"";const u=g.used[tk()+"|pop"],p=g.pop;return`<div class="c"><h3 style="margin-top:0">Place of Power</h3>${!u?`<p>At the start of any turn, one of your Heroes within 3" of a Place of Power can try to use it.</p>${btn("pop","A Hero tries it: roll a die","sm")}`:!p?"":p.r===1?`<p><b>Rolled a 1.</b> It backfires. That Hero takes D3 mortal damage: tap them below to record it.</p>`:p.d?`<p>${p.d}</p>`:`<p><b>Rolled a ${p.r}: it works.</b> Pick one.</p><div class="row">${btn("popi","2 rage dice and +2 fury","sm")}${btn("popm","+1 to cast or chant","sm")}${btn("popu","Unbind or banish","sm")}</div>`}</div>`}
-const unbind=()=>onF().some(x=>has(UD[x.id],"WIZARD"))?`<div class="c"><h3 style="margin-top:0">Stop a spell</h3><p>If they cast within 30" of your Wizard, you can roll 2D6. You must beat their casting roll. Each Wizard can try as many times as the number after their keyword.</p>${btn("unb","Roll 2D6","sm")}${ui.unb?`<p><b>${ui.unb}</b></p>`:""}</div>`:"";
+const unbind=()=>!sh()&&onF().some(x=>has(UD[x.id],"WIZARD"))?`<div class="c"><h3 style="margin-top:0">Stop a spell</h3><p>If they cast within 30" of your Wizard, you can roll 2D6. You must beat their casting roll. Each Wizard can try as many times as the number after their keyword.</p>${btn("unb","Roll 2D6","sm")}${ui.unb?`<p><b>${ui.unb}</b></p>`:""}</div>`:"";
 function erupt(){const g=G(),l=onF().filter(x=>x.cb&&UD[x.id].w.some(w=>!w.r));if(!season()||!g.rage||!l.length)return"";return`<div class="c"><h3 style="margin-top:0">Eruption of Fury</h3>${g.used[tk()+"|erupt"]?"<p>Used this turn.</p>":`<p>You have ${g.rage} rage dice. One unit in combat can spend up to 3 of them for extra attacks.</p><div class="row">${l.map(x=>btn(`atk:${x.k}:m:1`,esc(nm(x)),"sm")).join("")}</div>`}</div>`}
 const onF=()=>G().u.filter(x=>!dead(x)&&x.st!=="res");
-const gone=()=>{const d=G().u.filter(dead);return d.length?`<details class="c"><summary>Destroyed (${d.length})</summary>${d.map(x=>unitRow(x)).join("")}</details>`:""};
+const gone=()=>{const d=G().u.filter(dead),c=cur(),can=sh()&&c.w==="y"&&c.p==="M"&&!G().used[tk()+"|rein"]?d.filter(x=>has(UD[x.id],"REINFORCEMENTS")&&!x.rp):[];if(can.length)return`<div class="c"><h3 style="margin-top:0">Call for Reinforcements</h3><p>Once a turn, bring back one of these at full strength. Set it up in your territory within 6" of a board edge, not in combat. Each can come back once.</p><div class="row">${can.map(x=>btn("rein:"+x.k,esc(nm(x)),"sm go")).join("")}</div></div>`+goneL(d);return goneL(d)};
+const goneL=d=>{return d.length?`<details class="c"><summary>Destroyed (${d.length})</summary>${d.map(x=>unitRow(x)).join("")}</details>`:""};
 
 const moveSay=(x,a)=>{const mv=UD[x.id].mv,rnd=/D/.test(mv),b=rnd?a.mr:+mv;if(!a.m||a.m==="s"||a.m==="d")return"";
  if(rnd&&!a.mr)return`<div class="row" style="margin-top:6px">${btn("mroll:"+x.k,`Roll its Move (${spell(mv)})`,"sm")}</div>`;
  if(a.m==="n")return`<p>Move up to <b>${b}"</b>. Stay more than 3" from every enemy.</p>`;
  if(a.m==="r")return`<p>Rolled ${a.run}, so move up to <b>${b+a.run}"</b>. It can't shoot or charge this turn.</p>`;
- const free=G().fac==="skv"&&(has(UD[x.id],"INFANTRY")||has(UD[x.id],"CAVALRY"));
+ const free=!sh()&&G().fac==="skv"&&(has(UD[x.id],"INFANTRY")||has(UD[x.id],"CAVALRY"));
  return`<p>Move up to <b>${b}"</b> and end more than 3" from every enemy. It can't shoot or charge this turn.</p>${free?"<p>Skaven rule: no damage for retreating.</p>":a.rd?`<p>It took ${a.rd} damage retreating.</p>`:btn("ret:"+x.k,"Roll and record its D3 damage","sm")}`};
 const togo=(l,f)=>{const n=l.filter(x=>!f(x)).length;return`<p class="soft">${n?`${n} of ${l.length} still to go. Pick them in any order.`:"All done. Tap Next when you're ready."}</p>`};
 function units(w,p){let cnt="";const g=G(),A=x=>g.act[tk()+x.k]||{};let l=onF(),t=duo()?"Units":"Your units",f=()=>"",note="";
@@ -584,14 +773,15 @@ function units(w,p){let cnt="";const g=G(),A=x=>g.act[tk()+x.k]||{};let l=onF(),
  return note+`<div class="c"><h3 style="margin-top:0">${t}</h3>${l.length?cnt:""}${l.length?l.map(x=>unitRow(x,f(x))).join(""):`<p>None right now.</p>`}</div>`+gone()}
 
 /* ---------- SPECIAL BOXES ---------- */
+const lores=f=>[...(FACS[f].manif.length?[[OWNLORE[f],FACS[f].manif]]:[]),...UNIV];
 const casters=()=>onF().filter(x=>UD[x.id].kw.some(k=>/^(WIZARD|PRIEST)/.test(k))||UD[x.id].ab.some(a=>/is a Wizard/.test(a.t)));
 function magic(){const f=F(),c=casters();if(!c.length)return"";
  const wiz=c.some(x=>has(UD[x.id],"WIZARD")||UD[x.id].ab.some(a=>/is a Wizard/.test(a.t))),pr=c.some(x=>has(UD[x.id],"PRIEST"));
  const rows=(l,k)=>l.map((s,i)=>{const r=ui.cast&&ui.cast.id===k+i?ui.cast:null;return`<div class="ab"><div class="row" style="flex-wrap:nowrap"><div style="flex:1"><b>${esc(s[0])}</b> <span class="soft s">needs ${s[1]}+</span></div>${btn(`cast:${k}${i}:${s[1]}`,k==="p"?"Roll D6":"Roll 2D6","sm")}</div>${esc(s[2])}${r?`<br><b style="color:var(--${r.ok?"acc":"hurt"})">${r.msg}</b>`:""}</div>`}).join("");
  return`<details class="c" ${ui.magic?"open":""} data-d="magic"><summary>Spells and prayers</summary><p class="soft s">${c.map(x=>esc(nm(x))+(UD[x.id].kw.find(k=>/^(WIZARD|PRIEST)/.test(k))?" "+UD[x.id].kw.find(k=>/^(WIZARD|PRIEST)/.test(k)).replace(/.*\(/,"("):" (1)")).join(", ")}. Each can also use the spells on its own card.</p>
- ${wiz?`<h3>Spells</h3>${rows(f.spells,"s")}${f.sn?`<p class="soft s">${f.sn}</p>`:""}<h3>Manifestations</h3>${f.manif.length?rows(f.manif,"m"):"<p>I couldn't find this army's summoning list, so use your cards for those.</p>"}`:""}${pr&&f.prayers.length?`<h3>Prayers</h3><div class="ln"><div>Ritual points saved</div><div class="row">${btn("n:rp:-1","-","sm")}<b>${G().rp}</b>${btn("n:rp:1","+","sm")}</div></div>${rows(f.prayers,"p")}`:""}</details>`}
+ ${wiz?`<h3>Spells</h3>${rows(f.spells,"s")}${f.sn?`<p class="soft s">${f.sn}</p>`:""}<h3>Summoning</h3>${sel("ml",lores(G().fac).map((q,i)=>[i,q[0]]),G().ml||0,"Your army picks one list")}${rows(lores(G().fac)[G().ml||0][1],"m")}`:""}${pr&&f.prayers.length?`<h3>Prayers</h3><div class="ln"><div>Ritual points saved</div><div class="row">${btn("n:rp:-1","-","sm")}<b>${G().rp}</b>${btn("n:rp:1","+","sm")}</div></div>${rows(f.prayers,"p")}`:""}</details>`}
 const cnt=(k,n,max,hint)=>`<div class="ln"><div><b>${n}</b>${hint?`<br><span class="soft s">${hint}</span>`:""}</div><div class="row" style="flex-wrap:nowrap">${btn(`n:${k}:-1`,"-","sm",`aria-label="${n} down"`)}<b style="min-width:22px;text-align:center">${G()[k]}</b>${btn(`n:${k}:1`,"+","sm",`aria-label="${n} up"`)}</div></div>`;
-function special(p,w){const g=G();let h="";
+function special(p,w){const g=G();let h="";if(g.sh)return SPEAR[g.sp].rd?`<div class="c">${cnt("rd","Discipline points",9,"2 each round. Unspent ones are lost.")}</div>`:"";
  if(G().fac==="skv"&&(p==="R"||p==="M"&&w==="y"))h+=cnt("gn","Gnawholes on the table",3,"3 at most");
  if(G().fac==="std"&&g.eye&&"HFE".includes(p))h+=cnt("da","Dark Apotheosis points",99,g.da>=8?"Ready! Use Dark Apotheosis in any hero phase.":"You need 8 for Dark Apotheosis.");
  if(g.fac==="obr")h+=cnt("rd","Discipline points",99,"Refilled at the start of each round.");
@@ -602,44 +792,58 @@ function pledge(){const g=G(),k="B?"+cur().r+"pledge",f=onF().filter(x=>!x.pl&&!
  return`<div class="c"><h3 style="margin-top:0">Pledge to Chaos</h3>${g.used[k]?`<p>Done for this turn: ${esc(g.used[k])}.</p>`:`<p>Once per turn, give a unit a god's mark for the rest of the battle.</p>${sel("plu",[["","Pick a unit"],...f.map(x=>[x.k,nm(x)])],ui.plu||"","Unit")}<div class="row">${Object.keys(PLEDGE).map(q=>btn("pl:"+q,q,"sm",ui.plu?"":"disabled")).join("")}</div><ul class="s">${Object.entries(PLEDGE).map(q=>`<li><b>${q[0]}:</b> ${q[1]}</li>`).join("")}</ul>`}</div>`}
 
 function scoring(){const g=G(),c=cur(),me=c.w==="y",i=me?0:1,cards=me?g.tac:g.otac,pr=me?g.tp:g.otp,sz=seized(g,c.r,me?"me":"them")&&((g.r[c.r].vp||[0,0])[1-i]-(g.r[c.r].vp||[0,0])[i]<11);
- const v=(g.vlog[c.r+c.w]||0);
+ const v=(g.vlog[c.r+c.w]||0);const tw=S.game.sh&&S.game.tw[c.r]!=null?TWIST[S.game.realm][S.game.tw[c.r]]:null;
  const T=cards.map((n,j)=>{if(!n)return"";const t=TAC.find(x=>x[0]===n),done=g.tdone[c.r+c.w+j];const s=pr[j];
   return`<div class="ab"><b>${esc(n)}</b> <span class="soft s">${done?"scored this turn":s>2?"all three done":"next: "+TN[s]}</span><br>${done?esc(TN[done-1]+" done."):s>2?"":esc(t[s+1])}<div class="row" style="margin-top:6px">${done?btn(`untac:${j}`,"Take back","sm"):s>2?"":btn(`tac:${j}`,"Completed: +5 points","sm go",sz?"disabled":"")}</div></div>`}).join("");
  return`<div class="c"><h3 style="margin-top:0">${me?"Your":"Their"} points this turn</h3>${plan()?`<p>Tick everything that is true right now${me?"":" for your opponent"}.</p>`+plan().sc.map((q,j)=>q[2]&&!q[2].includes(c.r)?"":`<div class="ln"><div>${esc(me?q[0]:q[0].replace(/^You /,"They ").replace(/your opponent/g,"you"))}</div>${btn("sc:"+j,"+"+q[1],"sm",`aria-pressed="${(g.bp[c.r+c.w]||[]).includes(j)}" aria-label="${q[1]} points"`)}</div>`).join(""):""}<div class="ln"><div><b>Battleplan points</b><br><span class="soft s">${plan()?"Added up for you. Adjust if needed.":"Read these from your battleplan."}</span></div><div class="row" style="flex-wrap:nowrap">${btn("vp:-1","-","sm",'aria-label="Fewer battleplan points"')}<b class="big" style="min-width:34px;text-align:center">${v}</b>${btn("vp:1","+","sm",'aria-label="More battleplan points"')}</div></div>
- ${sz?`<div class="warn"><b>No battle tactics this turn.</b> ${me?"You":"They"} seized the initiative.</div>`:""}${T||`<p>No battle tactics cards picked${me?". Add them in the Army tab before your next battle.":" for your opponent."}</p>`}<p class="soft s">One tactic per card each turn.</p></div>`}
+${S.game.sh?`${tw&&/extra point/.test(tw[1])?`<div class="warn"><b>${tw[0]}:</b> ${tw[1]}</div>`:""}<p>${S.game.deal&&me?"Battle tactic cards you score are added when you tap them below.":"Add 1 with the + button for each battle tactic card "+(me?"you":"they")+" scored this turn."} Use + for any extra points from the twist too.</p>${S.game.deal&&me?cardBox("y","E"):""}</div>`:`
+ ${sz?`<div class="warn"><b>No battle tactics this turn.</b> ${me?"You":"They"} seized the initiative.</div>`:""}${T||`<p>No battle tactics cards picked${me?". Add them in the Army tab before your next battle.":" for your opponent."}</p>`}<p class="soft s">One tactic per card each turn.</p></div>`}`}
 
 /* ---------- PLAY SCREENS ---------- */
 const facSel=(id,v,lab)=>sel(id,FK4.map(k=>[k,FACS[k].n]),v,lab);
-const modeRow=()=>`<div class="row eq" style="margin-bottom:10px">${btn("duo:0","Just me","",`aria-pressed="${!S.duo}"`)}${btn("duo:1","Two players, one screen","",`aria-pressed="${!!S.duo}"`)}</div>`;
+const spSel=(i,lab)=>sel("sp"+i,Object.entries(SPEAR).map(([k,p])=>[k,FACS[p.fac].n+": "+p.n]),S.sp[i],lab);
+const spInfo=id=>{const p=SPEAR[id],c={};p.units.forEach(u=>c[u]=(c[u]||0)+1);return`<p>${p.lv}</p><ul class="s">${Object.entries(c).map(([u,n])=>`<li>${n>1?n+" units of ":""}${UD[u].sz>1?UD[u].sz+" ":""}${esc(UD[u].n)}</li>`).join("")}</ul>`};
+const lessonCard=()=>`<div class="c row" style="flex-wrap:nowrap"><div style="flex:1"><b>New to the game?</b><br>Learn the basics in a 5-minute practice battle.</div>${btn("lesson","Practise","go")}</div>`;
+const kindRow=()=>`<div class="row eq" style="margin-bottom:10px">${btn("kind:full","Full battle","",`aria-pressed="${S.kind!=="sp"}"`)}${btn("kind:sp","Spearhead: small and quick","",`aria-pressed="${S.kind==="sp"}"`)}</div>`;
+function startSp(){return lessonCard()+modeRow()+(S.duo?`<div class="cols">${[0,1].map(i=>`<section class="side t-${SPEAR[S.sp[i]].fac}"><h2>Player ${i+1}</h2>${spSel(i,"Spearhead")}${spInfo(S.sp[i])}</section>`).join("")}</div>`:`<div class="c t-${SPEAR[S.sp[0]].fac}">${spSel(0,"Your Spearhead")}${spInfo(S.sp[0])}</div>`)+`<div class="row eq" style="margin:12px 0">${btn("start","Start the battle","go")}</div><p class="soft">Each Spearhead is one box of models with fixed rules, so there's no army to build. A game takes about an hour.</p>${history()}`}
+const modeRow=()=>kindRow()+`<div class="row eq" style="margin-bottom:10px">${btn("duo:0","Just me","",`aria-pressed="${!S.duo}"`)}${btn("duo:1","Two players, one screen","",`aria-pressed="${!!S.duo}"`)}</div>`;
 function startDuo(){const ok=S.d.every(f=>allU(S.lists[f]).length);
- return modeRow()+`<div class="cols">${[0,1].map(i=>{const f=S.d[i],l=S.lists[f],n=allU(l).length;return`<section class="side t-${f}"><h2>Player ${i+1}</h2>${facSel("d"+i,f,"Army")}<p>${n?`${n} units, ${total(l,FACS[f])} of ${l.size} points.`:"No army built yet."}</p>${n?issues(l,FACS[f]).map(x=>`<div class="warn"><b>Check:</b> ${esc(x)}</div>`).join(""):""}<div class="row eq">${btn("ed:"+f,n?"Change army":"Build army")}${n?"":btn("samp:"+f,"Use a sample army","go")}</div></section>`}).join("")}</div>${S.d[0]===S.d[1]?`<p>Both players will use the same ${FACS[S.d[0]].n} list.</p>`:""}<div class="row eq" style="margin:12px 0">${btn("start","Start the battle","go",ok?"":"disabled")}</div><p class="soft">Put the screen where you can both reach it. A tablet on its side works best.</p>${history()}`}
+ return lessonCard()+modeRow()+`<div class="cols">${[0,1].map(i=>{const f=S.d[i],l=S.lists[f],n=allU(l).length;return`<section class="side t-${f}"><h2>Player ${i+1}</h2>${facSel("d"+i,f,"Army")}<p>${n?`${n} units, ${total(l,FACS[f])} of ${l.size} points.`:"No army built yet."}</p>${n?issues(l,FACS[f]).map(x=>`<div class="warn"><b>Check:</b> ${esc(x)}</div>`).join(""):""}<div class="row eq">${btn("ed:"+f,n?"Change army":"Build army")}${n?"":btn("samp:"+f,"Use a sample army","go")}</div></section>`}).join("")}</div>${S.d[0]===S.d[1]?`<p>Both players will use the same ${FACS[S.d[0]].n} list.</p>`:""}<div class="row eq" style="margin:12px 0">${btn("start","Start the battle","go",ok?"":"disabled")}</div><p class="soft">Put the screen where you can both reach it. A tablet on its side works best.</p>${history()}`}
 function play(){const g=G();
+ if(ui.les!=null)return lesson();
+ if(!g&&S.kind==="sp")return startSp();
  if(!g&&S.duo)return startDuo();
- if(!S.fac&&!g)return modeRow()+pickFac();
+ if(!S.fac&&!g)return lessonCard()+modeRow()+pickFac();
  if(!g){const l=L(),is=issues(l),n=allU(l).length;
-  return modeRow()+`<div class="c"><h2>${F().n}</h2><p>${n?`${n} units, ${total(l)} of ${l.size} points.`:"Your army is empty. Build it first, then come back to play."}</p>${n?is.map(x=>`<div class="warn"><b>Check:</b> ${esc(x)}</div>`).join(""):""}<div class="row eq" style="margin-top:10px">${n?btn("start","Start a battle","go"):btn("tab:army","Build my army","go")}</div><div class="row eq" style="margin-top:8px">${n?btn("tab:army","Change army"):btn("sample","Load a sample army")}</div>${facSel("sfac",S.fac,"Army")}</div>${history()}`}
+  return lessonCard()+modeRow()+`<div class="c"><h2>${F().n}</h2><p>${n?`${n} units, ${total(l)} of ${l.size} points.`:"Your army is empty. Build it first, then come back to play."}</p>${n?is.map(x=>`<div class="warn"><b>Check:</b> ${esc(x)}</div>`).join(""):""}<div class="row eq" style="margin-top:10px">${n?btn("start","Start a battle","go"):btn("tab:army","Build my army","go")}</div><div class="row eq" style="margin-top:8px">${n?btn("tab:army","Change army"):btn("sample","Load a sample army")}</div>${facSel("sfac",S.fac,"Army")}</div>${history()}`}
  if(g.atk)return on(g.atk.sd||0,()=>`<div data-side="${P}" class="${duo()?"side t-"+G().fac:""}">${flow()}</div>`);const c=cur(),q=queue(g);
- let h=`<div class="hud"><div class="me t-${g.fac}"><small>${esc(g.duo?pname(0):"You")}</small><span><small>CP</small><b>${g.cp[0]}</b></span><span><small>Points</small><b>${g.vp[0]}</b></span></div><div class="${g.duo?"me t-"+g.o.fac:""}"><small>${esc(g.duo?pname(1):g.foe||"Foe")}</small><span><small>CP</small><b>${g.cp[1]}</b></span><span><small>Points</small><b>${g.vp[1]}</b></span></div></div><div class="prog"><i style="width:${c.end?100:c.s?g.at*1.5:((c.r-1)*13+(g.at-SET.length-(c.r-1)*13))/65*92+8}%"></i></div>`;
+ let h=`<div class="hud"><div class="me t-${g.fac}"><small>${esc(g.duo?pname(0):"You")}</small>${g.sh?"":`<span><small>CP</small><b>${g.cp[0]}</b></span>`}<span><small>Points</small><b>${g.vp[0]}</b></span></div><div class="${g.duo?"me t-"+g.o.fac:""}"><small>${esc(g.duo?pname(1):g.foe||"Foe")}</small>${g.sh?"":`<span><small>CP</small><b>${g.cp[1]}</b></span>`}<span><small>Points</small><b>${g.vp[1]}</b></span></div></div><div class="prog"><i style="width:${c.end?100:c.s?g.at*1.5:((c.r-1)*13+(g.at-setN(g).length-(c.r-1)*13))/(NR()*13)*92+8}%"></i></div>`;
  const head=(t,s)=>`<div style="margin:0 0 9px"><span class="soft">${s}</span><h2>${t}</h2></div>`;
- if(c.s)return h+head(c.t,`Set-up, step ${g.at+1} of ${SET.length}`)+setup(c.s);
+ if(c.s)return h+head(c.t,`Set-up, step ${g.at+1} of ${setN(g).length}`)+setup(c.s);
  if(c.end)return h+finish();
- if(c.p==="R")return h+head(c.t,"Round "+c.r+" of 5")+round(c.r);
+ if(c.p==="R")return h+head(c.t,"Round "+c.r+" of "+NR())+round(c.r);
  const w=c.w,p=c.p;
- if(g.duo){const i=w==="y"?0:1;h+=on(i,()=>`<div class="t-${G().fac}"><h2 style="color:var(--acc)">${esc(pname(i))}: ${c.t.toLowerCase()}</h2><p class="soft" style="margin:0 0 8px">Round ${c.r} of 5</p><div class="c">${steps("y"+p)}</div></div>`);
-  const col=j=>on(j,()=>`<section class="side t-${G().fac} ${j===i?"turn":""}" data-side="${j}"><h2>${esc(pname(j))}${j===i?" <small>taking their turn</small>":""}</h2>${j===i?"":`<p class="soft">${REACT[p]}</p>`}${body(j===i?"y":"t",p,c.r)}</section>`);
+ if(g.duo){const i=w==="y"?0:1;h+=on(i,()=>`<div class="t-${G().fac}"><h2 style="color:var(--acc)">${esc(pname(i))}: ${c.t.toLowerCase()}</h2><p class="soft" style="margin:0 0 8px">Round ${c.r} of ${NR()}</p><div class="c">${steps("y"+p)}</div></div>`);
+  const col=j=>on(j,()=>`<section class="side t-${G().fac} ${j===i?"turn":""}" data-side="${j}"><h2>${esc(pname(j))}${j===i?" <small>taking their turn</small>":""}</h2>${j===i?"":`<p class="soft">${(sh()?REACTS:REACT)[p]}</p>`}${body(j===i?"y":"t",p,c.r)}</section>`);
   return h+`<div class="cols ${i?"rev":""}">${col(0)}${col(1)}</div>`+learn(p)}
- h+=`<div class="${w==="t"?"foe":""}">${head((w==="y"?"Your ":"Their ")+c.t.toLowerCase(),`Round ${c.r} of 5, ${w==="y"?"your turn":"their turn"}`)}</div>`;
+ h+=`<div class="${w==="t"?"foe":""}">${head((w==="y"?"Your ":"Their ")+c.t.toLowerCase(),`Round ${c.r} of ${NR()}, ${w==="y"?"your turn":"their turn"}`)}</div>`;
  return h+`<div class="c">${steps(w+p)}</div>`+body(w,p,c.r)+learn(p)}
 function body(w,p,r){let h="";const act=w==="y",d=duo();
  if(p==="E")h+=abList(w,p)+erupt()+(d&&!act?"":twist(w,p,r)+scoring());
- if(p==="H")h+=power();
+ if(p==="H"&&!sh())h+=power();
  if(p==="H"&&!act)h+=unbind();
- if(act&&p==="H")h+=pledge()+magic();
+ if(act&&p==="H")h+=sh()?"":pledge()+magic();
  if(p!=="E"&&!(d&&!act))h+=twist(w,p,r);
  if(p==="H")h+=abList(w,p);
  return h+units(w,p)+(p==="E"||p==="H"?"":abList(w,p))+cmds(w,p)+special(p,w)}
 
-function setup(s){const g=G(),f=F();
+function setupS(s){const g=G(),nA=esc(pname(g.role==="a"?0:1)),nD=esc(pname(g.role==="a"?1:0));
+ if(s==="ready")return`<div class="c"><p>You need dice, a tape measure, both boxes of models and a Spearhead board. The board is 30" by 22".</p>${g.duo?`<label class="f"><span>Player 1's name (${SPEAR[g.sp].n})</span><input id="me" data-i="me" value="${esc(g.me)}" maxlength="14" autocomplete="off"></label>`:""}<label class="f"><span>${g.duo?`Player 2's name (${SPEAR[g.o.sp].n})`:"Opponent's name"}</span><input id="foe" data-i="foe" value="${esc(g.foe)}" maxlength="14" autocomplete="off"></label></div><div class="c"><h3 style="margin-top:0">Battle tactic cards</h3><p>Each player holds 3 cards. Do you have the real ones?</p><div class="row eq">${btn("deal:1","No, deal them here","",`aria-pressed="${!!g.deal}"`)}${btn("deal:0","Yes, we have cards","",`aria-pressed="${!g.deal}"`)}</div><p class="soft s">${g.deal?"Hands stay hidden until you tap Show my hand.":"The app shows what each card does, and you add the points."}</p></div>`;
+ if(s==="plan")return`<div class="c"><h3 style="margin-top:0">Attacker or defender?</h3><p>Roll off. The winner chooses who is which.</p><div class="row eq">${btn("role:a",g.duo?esc(pname(0))+" attacks":"I'm attacker","",`aria-pressed="${g.role==="a"}"`)}${btn("role:d",g.duo?esc(pname(1))+" attacks":"I'm defender","",`aria-pressed="${g.role==="d"}"`)}</div><p>The attacker sets up first and picks who takes the first turn. The defender picks the board side.</p>${sel("realm",["Aqshy","Ghyran"],g.realm,"Board side (Fire and Jade)")}</div>`+both(()=>{const g=G(),p=SPEAR[g.sp],o=l=>l.map((x,i)=>[i,pab(x).n]);return`<div class="c">${sel("reg",o(p.reg),g.reg,"Regiment ability: pick one")}<p>${esc(pab(p.reg[g.reg]).t)}</p>${sel("enh",o(p.enh),g.enh,"Your general's bonus: pick one")}<p>${esc(pab(p.enh[g.enh]).t)}</p></div>`});
+ if(s==="table")return`<div class="c"><ol style="padding-left:22px;margin:0"><li>${g.role?nD:"The defender"} picks one of the deployment maps in the Spearhead book, then who gets which side.</li><li>Put the objectives where the board shows them.</li><li>Each player places 1 large and 1 small piece of terrain in their own territory. ${g.role?nD:"The defender"} goes first.</li><li>Keep terrain more than 6" from other terrain, and more than 3" from the long edges and enemy territory.</li></ol></div><div class="c"><h3 style="margin-top:0">How you win</h3><p>At the end of each of your turns, score:</p><ul>${SPLAN.sc.map(q=>`<li>${q[0]}: <b>1 point</b></li>`).join("")}<li>Each battle tactic card you complete: <b>1 point</b></li></ul><p>Most points after 4 rounds wins.</p></div>`;
+ if(s==="deploy")return`<div class="c"><ol style="padding-left:22px;margin:0"><li>${g.role?nA:"The attacker"} sets up their whole army first. Then ${g.role?nD:"the defender"} does.</li><li>Each unit goes wholly in your own territory, more than 6" from enemy territory.</li><li>Units that start in reserve are already marked for you.</li></ol></div>`+both(()=>`<div class="c">${G().u.map(x=>unitRow(x,`<div class="row eq">${btn("dep:"+x.k,"On the table","sm",`aria-pressed="${!!G().dep[x.k]&&x.st!=="res"}"`)}${btn("res:"+x.k,"In reserve","sm",`aria-pressed="${x.st==="res"}"`)}</div>`)).join("")}</div>`+abList("y","D"));
+ return`<div class="c"><p>Check who controls each objective. Then ${g.role?nA:"the attacker"} chooses who takes the first turn.</p></div>`+both(()=>abList("y","D"))}
+function setup(s){if(sh())return setupS(s);const g=G(),f=F();
  if(s==="ready")return`<div class="c"><p>You need dice, a tape measure and both armies on the side of the table.</p><h3>What kind of game?</h3><div class="row eq">${btn("simple:1","First game","",`aria-pressed="${!!g.simple}"`)}${btn("simple:0","Full rules","",`aria-pressed="${!g.simple}"`)}</div><p>${g.simple?"This leaves out fury, rage, Places of Power and the battleplan's special rule. You still move, fight and score as normal. Agree it with your opponent.":"Everything in the General's Handbook. If you've never played, First game is easier."}</p></div><div class="c">${g.duo?`<label class="f"><span>Player 1's name (${FACS[g.fac].n})</span><input id="me" data-i="me" value="${esc(g.me)}" maxlength="14" autocomplete="off"></label>`:""}<label class="f"><span>${g.duo?`Player 2's name (${FACS[g.o.fac].n})`:"Opponent's name"}</span><input id="foe" data-i="foe" value="${esc(g.foe)}" maxlength="14" autocomplete="off"></label>${g.duo?"":sel("fewer",[["","Same number"],["me","Me (1 extra CP each round)"],["them","Them (1 extra CP each round)"]],g.fewer,"Who has fewer auxiliary units?")+`<p class="soft s">Auxiliary units are ones outside a regiment. If neither of you has any, leave it as it is.</p>`}</div>`;
  if(s==="plan"){const q=plan();return`<div class="c"><p>The battleplan is the mission. It says where the objectives go and how you score.</p>${sel("plan",[["","Pick one"],...PLANS.map(p=>[p.n,p.n+(p.easy?" (good first game)":"")])],g.plan,"Battleplan")}<div class="row eq">${btn("plan","Pick one at random")}</div>${q?`<h3>${g.duo?"Each player scores at the end of their own turns":"You score at the end of each of your turns"}</h3><ul>${q.sc.map(t=>`<li>${esc(t[0])}: <b>${t[1]} points</b>${t[2]?t[2]==="1"?" (round 1 only)":" (from round 2)":""}</li>`).join("")}</ul>${g.simple?"":`<h3>Special rules</h3>${q.tw.map(t=>`<p><b>${esc(t[0])}.</b> ${esc(t[3])}</p>`).join("")}<p class="soft s">The app reminds you when each one matters.</p>`}`:""}</div><div class="c"><h3 style="margin-top:0">Attacker or defender?</h3><p>Roll off. The winner chooses who is which.</p><div class="row eq">${btn("role:a",g.duo?esc(pname(0))+" attacks":"I'm attacker","",`aria-pressed="${g.role==="a"}"`)}${btn("role:d",g.duo?esc(pname(1))+" attacks":"I'm defender","",`aria-pressed="${g.role==="d"}"`)}</div>${g.role?`<p>${g.duo?`${esc(pname(g.role==="a"?0:1))} picks a side of the table and sets up first. ${esc(pname(g.role==="a"?1:0))} places the objectives and terrain.`:g.role==="a"?"You pick your side of the table and set up first.":"You place the objectives and terrain."}${g.simple||g.duo?"":` Your fury starts at ${g.fury}.`}</p>`:""}</div>`}
  if(s==="cards"){const co=n=>{const t=TAC.find(x=>x[0]===n);return t?`<ul class="s">${TN.map((q,i)=>`<li><b>${q}:</b> ${esc(t[i+1])}</li>`).join("")}</ul>${t[4]?`<div class="warn">${esc(t[4])}</div>`:""}`:""};const o=[["","None"],...TAC.map(t=>t[0])];
@@ -650,25 +854,29 @@ function setup(s){const g=G(),f=F();
 const both=f=>duo()?`<div class="cols">${[0,1].map(i=>on(i,()=>`<section class="side t-${G().fac}" data-side="${i}"><h2>${esc(pname(i))}</h2>${f()}</section>`)).join("")}</div>`:f();
 
 function round(r){const g=G(),x=g.r[r]||{},cp=x.first?cpFor(g,r):null,u=x.first?under(g,r):-1,d=g.duo,N=[0,1].map(i=>esc(pname(i))),lf=r>1?g.r[r-1].first:"";
- const top=`<div class="c"><p>${r===1?"Whoever finished setting up first chooses who goes first.":`Roll off. The winner chooses who goes first. On a tie, ${d?N[lf==="me"?0:1]+" chooses":lf==="me"?"you choose":"they choose"}, after going first last round.`}</p><div class="row eq">${btn("first:me",d?N[0]+" goes first":"I go first","",`aria-pressed="${x.first==="me"}"`)}${btn("first:them",d?N[1]+" goes first":"They go first","",`aria-pressed="${x.first==="them"}"`)}</div>
- ${x.first&&r>1&&seized(g,r,x.first)?`<div class="warn"><b>${d?N[x.first==="me"?0:1]+" takes":x.first==="me"?"You take":"They take"} a double turn.</b> That usually means no battle tactics for them this turn.</div>`:""}
- ${cp?`<p>${d?`${N[0]} gets <b>${cp[0]} CP</b> and ${N[1]} gets <b>${cp[1]} CP</b>.${u<0?" Nobody is the underdog.":` ${N[u]} is the underdog.`}`:`You get <b>${cp[0]} CP</b> and they get <b>${cp[1]} CP</b>.${u===0?" You are the underdog.":u===1?" They are the underdog.":" Nobody is the underdog."}`}</p>`:""}${season()&&x.first?`<p>${d?`${N[0]} gets <b>${g.fury} rage dice</b> and ${N[1]} gets <b>${g.o.fury}</b>`:`You also get <b>${g.fury} rage dice</b>`}, equal to fury. Any left from last round are gone.</p>`:""}</div>${x.first?twist("y","R",r):""}`;
- return top+both(()=>special("R","y")+abList("y","R"))+learn("R")}
+ const top=`<div class="c"><p>${r===1?""+(g.sh?"The attacker chooses who goes first.":"Whoever finished setting up first chooses who goes first.")+"":`Roll off. The winner chooses who goes first. On a tie, ${d?N[lf==="me"?0:1]+" chooses":lf==="me"?"you choose":"they choose"}, after going first last round.`}</p><div class="row eq">${btn("first:me",d?N[0]+" goes first":"I go first","",`aria-pressed="${x.first==="me"}"`)}${btn("first:them",d?N[1]+" goes first":"They go first","",`aria-pressed="${x.first==="them"}"`)}</div>
+ ${x.first&&r>1&&seized(g,r,x.first)?`<div class="warn"><b>${d?N[x.first==="me"?0:1]+" takes":x.first==="me"?"You take":"They take"} a double turn.</b> ${g.sh?"That usually means drawing no new cards this round.":"That usually means no battle tactics this turn."}</div>`:""}
+ ${g.sh?`${u>=0&&x.first?`<p>${d?N[u]+" is":u===0?"You are":"They are"} the underdog.</p>`:""}`:cp?`<p>${d?`${N[0]} gets <b>${cp[0]} CP</b> and ${N[1]} gets <b>${cp[1]} CP</b>.${u<0?" Nobody is the underdog.":` ${N[u]} is the underdog.`}`:`You get <b>${cp[0]} CP</b> and they get <b>${cp[1]} CP</b>.${u===0?" You are the underdog.":u===1?" They are the underdog.":" Nobody is the underdog."}`}</p>`:""}${season()&&x.first?`<p>${d?`${N[0]} gets <b>${g.fury} rage dice</b> and ${N[1]} gets <b>${g.o.fury}</b>`:`You also get <b>${g.fury} rage dice</b>`}, equal to fury. Any left from last round are gone.</p>`:""}</div>${x.first?twist("y","R",r):""}`;
+ const TW=g.sh?`<div class="c"><h3 style="margin-top:0">Twist for this round</h3>${sel("tws",TWIST[g.realm].map((q,i)=>[i,q[0]]),g.tw[r]??0,"Drawn for you. Change it if you drew a real card")}<p>${TWIST[g.realm][g.tw[r]??0][1]}</p></div>`:"";
+ if(g.sh&&g.deal&&r>1)return top+TW+both(()=>{const g=G(),k=duo()?P:0;return`<div class="c"><div class="row" style="flex-wrap:nowrap"><h3 style="margin:0;flex:1">Swap cards</h3>${btn("hide:"+k,ui["h"+k]?"Hide":"Show my hand","sm")}</div><p>Throw away any you don't want. You draw back up to 3 when the round starts${"" }.</p>${ui["h"+k]?g.hand.map(i=>cardH(i,btn("cdi:"+i,"Throw away","sm"))).join(""):""}</div>`+special("R","y")+abList("y","R")})+learn("R");
+ return top+TW+both(()=>special("R","y")+abList("y","R"))+learn("R")}
 
 function finish(){const g=G(),a=g.vp[0],b=g.vp[1],t=g.tp[0]+g.tp[1],o=g.otp[0]+g.otp[1];
- const mj=Math.abs(a-b)>=5?"A major victory: ":"",r=a>b?mj+(mj?"you win":"You win"):a<b?mj+(mj?"they win":"They win"):t>o?"Minor victory to you":t<o?"Minor victory to them":"A draw";
- if(g.duo){const w=a>b?0:a<b?1:t>o?0:t<o?1:-1;return`<div class="c"><h2>${w<0?"A draw":esc(pname(w))+" wins"}, ${a} to ${b}</h2><p>${mj?"That's a major victory. ":""}${esc(pname(0))} completed ${t} battle tactics. ${esc(pname(1))} completed ${o}.</p>${btn("finish","Save and finish","go")}</div>`}
- return`<div class="c"><h2>${r}, ${a} to ${b}</h2><p>You completed ${t} battle tactics. They completed ${o}.</p>${a===b&&t!==o?"<p>With points level, battle tactics decide it.</p>":""}${btn("finish","Save and finish","go")}</div>`}
+ const mj=!g.sh&&Math.abs(a-b)>=5?"A major victory: ":"",r=a>b?mj+(mj?"you win":"You win"):a<b?mj+(mj?"they win":"They win"):t>o?"Minor victory to you":t<o?"Minor victory to them":"A draw";
+ if(g.duo){const w=a>b?0:a<b?1:t>o?0:t<o?1:-1;return`<div class="c"><h2>${w<0?"A draw":esc(pname(w))+" wins"}, ${a} to ${b}</h2><p>${mj?"That's a major victory. ":""}${g.sh?"":`${esc(pname(0))} completed ${t} battle tactics. ${esc(pname(1))} completed ${o}.`}</p>${btn("finish","Save and finish","go")}</div>`}
+ return`<div class="c"><h2>${r}, ${a} to ${b}</h2>${g.sh?"":`<p>You completed ${t} battle tactics. They completed ${o}.</p>`}${a===b&&t!==o?"<p>With points level, battle tactics decide it.</p>":""}${btn("finish","Save and finish","go")}</div>`}
 function history(){return S.hist.length?`<div class="c"><h3 style="margin-top:0">Past battles</h3>${S.hist.slice(0,12).map(h=>`<div class="ln"><div><b>${esc(h.r)}</b><br><span class="soft s">${esc(h.d)}, ${esc(FACS[h.f].n)}${h.f2&&FACS[h.f2]?" against "+FACS[h.f2].n:h.foe?" against "+esc(h.foe):""}</span></div><b>${+h.a} to ${+h.b}</b></div>`).join("")}</div>`:""}
 const pickFac=()=>`<div style="margin:4px 0 14px"><h2 style="font-size:32px">Choose your army</h2><p>Each one keeps its own army list.</p></div><div class="pick">${FK4.map(k=>`<button class="t-${k}" data-a="setfac:${k}"><b>${FACS[k].n}</b>${({skv:"Fast, sneaky and always one tunnel ahead.",std:"Few, armoured and chasing daemonhood.",obr:"Disciplined undead who rebuild themselves.",ser:"Star-guided lizards and very large dinosaurs."})[k]}</button>`).join("")}</div>`;
 
 /* ---------- ARMY TAB ---------- */
-function army(){if(!S.fac)return pickFac();const l=L(),f=F(),t=total(l),is=issues(l);
+function models_(){const f=FACS[S.fac],l=f.units.filter(u=>u.pts&&u.id!=="std-gunnar"&&(!ui.q||u.n.toLowerCase().includes(ui.q.toLowerCase()))),n=f.units.filter(u=>S.own[u.id]).length;
+ return`<div class="row" style="margin-bottom:8px;flex-wrap:nowrap"><h2 style="flex:1">My models</h2>${btn("mine:0","Done","sm")}</div>${facSel("sfac",S.fac,"Army")}<p>Set how many of each model you own. Then the app builds the best legal army it can.</p><div class="row eq">${[1000,2000].map(z=>btn("auto:"+z,`Build me ${z.toLocaleString("en-GB")} points`,"go",n?"":"disabled")).join("")}</div><input id="q" data-i="q" placeholder="Search ${f.n}" aria-label="Search units" value="${esc(ui.q)}" autocomplete="off" style="margin-top:10px"><div class="c" style="margin-top:10px">${l.map(u=>`<div class="ln"><div><b>${esc(u.n)}</b><br><span class="soft s">${u.sz>1?"units of "+u.sz+", ":""}${u.pts} points</span></div><div class="row" style="flex-wrap:nowrap">${btn(`own:${u.id}:-1`,"-","sm",`aria-label="Fewer ${esc(u.n)}"`)}<b style="min-width:26px;text-align:center">${S.own[u.id]||0}</b>${btn(`own:${u.id}:1`,"+","sm",`aria-label="More ${esc(u.n)}"`)}</div></div>`).join("")||"<p>No units match.</p>"}</div>`}
+function army(){if(!S.fac)return pickFac();if(ui.mine)return models_();const l=L(),f=F(),t=total(l),is=issues(l);
  const line=(x,del)=>{const u=UD[x.id];return`<div class="ln"><div><b>${esc(u.n)}</b><br><span class="soft s">${uPts(x)} points${u.sz*(x.rf?2:1)>1?", "+u.sz*(x.rf?2:1)+" models":""}</span></div><div class="row" style="flex-wrap:nowrap">${u.rf?btn("rf:"+x.k,"x2","sm",`aria-pressed="${!!x.rf}" aria-label="Reinforce ${esc(u.n)}"`):""}${btn("rm:"+x.k,"Remove","sm")}</div></div>`};
  if(ui.add!==null)return adder();
  const her=allU(l).filter(x=>has(UD[x.id],"HERO")&&!has(UD[x.id],"UNIQUE")),std=allU(l).filter(x=>has(UD[x.id],"STANDARD BEARER"));
  const enh=(k,n,a,who)=>{const v=l[k],it=a.find(q=>q[0]===v[0]);return`<div class="ab">${sel(k+"0",[["","None"],...a.map(q=>q[0])],v[0],n)}${it?`<p class="s">${esc(it[1])}</p>${sel(k+"1",[["","Pick who has it"],...who.map(x=>[x.k,UD[x.id].n])],v[1],"Given to")}`:""}</div>`};
- return`<div class="c">${facSel("sfac",S.fac,"Army")}<p><span class="big" ${t>l.size?'style="color:var(--hurt)"':""}>${t}</span> of ${l.size} points</p><div class="row eq">${[1000,2000].map(n=>btn("size:"+n,n.toLocaleString("en-GB")+" points","sm",`aria-pressed="${l.size===n}"`)).join("")}</div>${is.map(x=>`<div class="warn"><b>Check:</b> ${esc(x)}</div>`).join("")}</div>
+ return`<div class="c row" style="flex-wrap:nowrap"><div style="flex:1"><b>My models</b><br>Tick what you own and get a legal army built for you.</div>${btn("mine:1","Open","go")}</div><div class="c">${facSel("sfac",S.fac,"Army")}<p><span class="big" ${t>l.size?'style="color:var(--hurt)"':""}>${t}</span> of ${l.size} points</p><div class="row eq">${[1000,2000].map(n=>btn("size:"+n,n.toLocaleString("en-GB")+" points","sm",`aria-pressed="${l.size===n}"`)).join("")}</div>${is.map(x=>`<div class="warn"><b>Check:</b> ${esc(x)}</div>`).join("")}</div>
  ${G()?`<div class="warn">You have a battle in progress. Changes here apply to your next one.</div>`:""}
  ${l.regs.map((r,i)=>`<div class="c"><h3 style="margin-top:0">${i?"Regiment "+(i+1):"General's regiment"}</h3>${r.u.map(x=>line(x)).join("")}<div class="row" style="margin-top:8px">${btn("add:"+i,"Add unit","sm")}${i?btn("gen:"+i,"Make general","sm"):""}</div></div>`).join("")}
  ${l.aux.length?`<div class="c"><h3 style="margin-top:0">Auxiliary units${auxTax(l.aux.length)?" (+"+auxTax(l.aux.length)+" points)":""}</h3>${l.aux.map(x=>line(x)).join("")}</div>`:""}
@@ -677,7 +885,7 @@ function army(){if(!S.fac)return pickFac();const l=L(),f=F(),t=total(l),is=issue
  <div class="c">${sel("form",f.forms.map((x,i)=>[i,x[0]]),l.form,"Battle formation")}<p>${esc(pab(f.forms[l.form][1]).t)}</p><p class="soft s">${f.forms[l.form][2]}</p></div>
  <div class="c"><h3 style="margin-top:0">Enhancements</h3>${enh("ht","Heroic trait",f.ht,her)}${enh("art","Artefact of power",f.art,her)}${f.ban?enh("ban","Ensorcelled banner",f.ban,std):""}<label class="f"><span>Extra points (for upgrades that cost points)</span><input id="extra" data-i="extra" type="number" inputmode="numeric" min="0" value="${+l.extra||0}"></label></div>
  <div class="c"><h3 style="margin-top:0">Battle tactics cards</h3>${[0,1].map(i=>{const q=TAC.find(x=>x[0]===l.tac[i]);return sel("ltac"+i,[["","None"],...TAC.map(x=>x[0])],l.tac[i],i?"Second card":"First card")+(q?`<ul class="s">${TN.map((a,j)=>`<li><b>${a}:</b> ${esc(q[j+1])}</li>`).join("")}</ul>`:"")}).join("")}</div>
- <p class="soft s">The app doesn't check which units each Hero can lead. Check your list in the official app before a real game.</p>`}
+ <p class="soft s">The app checks points, regiments and who each Hero can lead. Still give your list a quick check in the official app before a serious game.</p>`}
 function adder(){const h=ui.add==="hero",l=F().units.filter(u=>(h?has(u,"HERO"):true)&&u.pts&&(!ui.q||u.n.toLowerCase().includes(ui.q.toLowerCase())));
  return`<div class="row" style="margin-bottom:10px;flex-wrap:nowrap"><h2 style="flex:1">${h?"Pick a Hero":"Pick a unit"}</h2>${btn("noadd","Done","sm go")}</div><input id="q" data-i="q" placeholder="Search" aria-label="Search units" value="${esc(ui.q)}" autocomplete="off"><div class="c" style="margin-top:10px">${l.map(u=>`<div class="ln"><div><b>${esc(u.n)}</b><br><span class="soft s">${u.pts} points${u.sz>1?", "+u.sz+" models":""}</span></div>${btn("put:"+u.id,"Add","sm")}</div>`).join("")||"<p>No units match.</p>"}</div>`}
 
@@ -705,47 +913,76 @@ function tools(){const r=ui.roll,k=Object.assign({u:F()?F().units[0].id:"",sv:4,
   <h3>Target</h3><div class="row eq">${sel("csv",[[2,"2+"],[3,"3+"],[4,"4+"],[5,"5+"],[6,"6+"],[7,"None"]],k.sv,"Save")}${sel("cwd",[[0,"None"],[3,"3+"],[4,"4+"],[5,"5+"],[6,"6+"]],k.wd,"Ward")}${sel("chp",Array.from({length:25},(_,i)=>i+1),k.hp,"Health")}</div>${sel("ctk",[["","Anything else"],["INF","Infantry"],["CAV","Cavalry"],["HERO","Hero"],["MON","Monster"]],k.tk,"Type")}
   <div class="row">${btn("ct:hm","+1 to hit","sm",`aria-pressed="${!!k.hm}"`)}${btn("ct:wm","+1 to wound","sm",`aria-pressed="${!!k.wm}"`)}${btn("ct:xa","+1 Attacks","sm",`aria-pressed="${!!k.xa}"`)}${btn("ct:ch","I charged","sm",`aria-pressed="${!!k.ch}"`)}${btn("ct:dm","They get +1 save","sm",`aria-pressed="${!!k.dm}"`)}</div>
   ${rows?`<p style="margin-top:12px"><span class="big">${tot.toFixed(1)}</span> damage on average, or about ${Math.floor(tot/k.hp)} ${Math.floor(tot/k.hp)===1?"model":"models"} slain.</p><p class="soft s">This leaves out champions and special abilities.</p>`:""}</div>`}
- h+=`<div class="c"><h2>Backup</h2><p>Your armies and battles are saved on this device only. Copy a backup to keep them safe or move them to another phone.</p><textarea id="bk" rows="3" aria-label="Backup text" placeholder="Paste a backup here to restore it"></textarea><div class="row eq" style="margin-top:8px">${btn("copy","Copy backup")}${btn("restore",ui.sure==="restore"?"Tap again to replace":"Restore")}</div></div>`;
+ h+=`<div class="c"><h2>Offline</h2><p>${ui.off||"This copy needs the internet to open. The version on your GitHub link works offline once it has been opened."}</p></div><div class="c"><h2>Backup</h2><p>Your armies and battles are saved on this device only. Copy a backup to keep them safe or move them to another phone.</p><textarea id="bk" rows="3" aria-label="Backup text" placeholder="Paste a backup here to restore it"></textarea><div class="row eq" style="margin-top:8px">${btn("copy","Copy backup")}${btn("restore",ui.sure==="restore"?"Tap again to replace":"Restore")}</div></div>`;
  if(G())h+=`<div class="c"><h2>Battle in progress</h2><p>Leaving a battle deletes its progress.</p>${btn("quit",ui.sure==="quit"?"Tap again to delete it":"Leave this battle")}</div>`;
  return h}
+function lesson(){const s=LESSON[ui.les],L=ui.L,i=ui.les,mv=i>=3?1:0,ch=i>=6,wx=ch?16.6:mv?11:6,ded=L.dead!=null&&i>=10?L.dead:0,ml=L.took!=null&&i>=12?Math.floor(L.took/2):0;
+ const rats=Array.from({length:10},(_,k)=>`<circle cx="${19+(k%4)*1.3}" cy="${8.6+Math.floor(k/4)*1.4}" r=".52" fill="#8fe04a" opacity="${k>=10-ded?.15:1}"/>`).join(""),ws=Array.from({length:5},(_,k)=>`<circle cx="${wx-(k%2)*1.5}" cy="${7.6+k*1.15}" r=".68" fill="#ff8d5c" opacity="${k>=5-ml?.15:1}"/>`).join("");
+ return`<div class="t-std"><div class="row" style="flex-wrap:nowrap;margin-bottom:8px"><span class="soft" style="flex:1">Practice battle, step ${i+1} of ${LESSON.length}</span>${btn("lquit","Leave","sm")}</div><div class="prog"><i style="width:${(i+1)/LESSON.length*100}%"></i></div>
+ <svg viewBox="0 0 30 18" style="width:100%;display:block;border-radius:10px;background:#54422f" role="img" aria-label="Your 5 Warriors on the left, 10 Clanrats on the right, and an objective between them"><rect x="3" y="2" width="4" height="2.6" rx=".5" fill="#6d5a44"/><rect x="23" y="13" width="4.4" height="2.6" rx=".5" fill="#6d5a44"/><circle cx="18" cy="10" r="3" fill="#ffd23f" opacity=".16"/><circle cx="18" cy="10" r=".9" fill="none" stroke="#ffd23f" stroke-width=".3"/>${ws}${rats}<text x="${wx-.7}" y="${15}" text-anchor="middle" font-size="1.2" fill="#ffd9c6">You</text><text x="21" y="7.2" text-anchor="middle" font-size="1.2" fill="#d6ffb4">Clanrats</text></svg>
+ <div class="c" style="margin-top:10px"><h2>${s.t}</h2>${ui.ld?`<div class="dice">${ui.ld[0].map(d=>`<i class="${d<ui.ld[1]?"no":""}">${d}</i>`).join("")}</div>`:""}<p style="font-size:18px">${s.x(L)}</p><div class="row eq" style="margin-top:12px">${s.end?btn("lquit","Done","go")+btn("lsp","Try a Spearhead"):s.ch?s.ch.map(q=>btn("lnext:"+q[1],q[0].replace(/"/g,"&quot;"))).join(""):btn("lnext",s.b,"go")}</div></div></div>`}
 const rules=()=>`<div style="margin:0 0 10px"><h2>Rules in short</h2></div>${RULES.map(r=>`<details class="c"><summary>${r[0]}</summary><ul>${r[1].map(x=>`<li>${x}</li>`).join("")}</ul></details>`).join("")}<details class="c"><summary>Commands</summary>${CMD.map(c=>`<div class="ab"><b>${c.n}</b> <span class="soft s">${c.cp} CP, ${c.at.map(a=>({y:"your",t:"their"}[a[0]])+" "+PN[a[1]]).join(" or ")}</span><br>${c.t}</div>`).join("")}</details><details class="c"><summary>Weapon abilities</summary>${Object.values(TAGN).map(t=>`<div class="ab"><b>${t[0]}</b><br>${t[1]}</div>`).join("")}</details><details class="c"><summary>Battle tactics cards</summary>${TAC.map(t=>`<div class="ab"><b>${t[0]}</b><ul class="s">${TN.map((q,i)=>`<li><b>${q}:</b> ${t[i+1]}</li>`).join("")}</ul>${t[4]?`<p class="s">${t[4]}</p>`:""}</div>`).join("")}</details>${S.fac?`<details class="c"><summary>${F().n} army rules</summary>${F().traits.map(pab).map(abil).join("")}</details>`:""}<p class="soft s">These are short summaries, not the official wording. If they disagree with the rulebook, the rulebook wins. This is an unofficial fan-made aid and isn't connected with Games Workshop.</p>`;
 
 /* ---------- RENDER ---------- */
 const TABS=[["play","Play"],["army","Army"],["units","Units"],["tools","Tools"],["rules","Rules"]];
 let last="";
-function render(){P=0;const bf=S.tab==="play"&&S.game?(S.game.duo&&cur().w==="t"?S.game.o.fac:S.game.fac):S.tab==="play"&&S.duo?S.d[0]:S.fac;document.body.className="t-"+(bf||"skv");$("app").className=S.tab==="play"&&(S.game?S.game.duo:S.duo)?"duo":"";
- const m=$("main"),key=S.tab+(S.tab==="play"&&G()?G().at+(G().atk?"f"+G().atk.st+G().atk.wi:""):"")+(ui.add!==null),y=key===last?m.scrollTop:0;
+function render(){P=0;const bf=S.tab==="play"&&S.game?(S.game.duo&&cur().w==="t"?S.game.o.fac:S.game.fac):S.tab==="play"&&S.kind==="sp"?SPEAR[S.sp[0]].fac:S.tab==="play"&&S.duo?S.d[0]:S.fac;if(ui.les!=null&&S.tab!=="play")ui.les=null;document.body.className="t-"+(bf||"skv");$("app").className=S.tab==="play"&&(S.game?S.game.duo:S.duo)&&ui.les==null?"duo":"";
+ const m=$("main"),key=S.tab+(S.tab==="play"&&G()?G().at+(G().atk?"f"+G().atk.st+G().atk.wi:""):"")+(ui.add!==null)+(ui.mine||"")+(ui.les??""),y=key===last?m.scrollTop:0;
  const od=key===last?[...m.querySelectorAll("details")].map(d=>d.open&&d.querySelector("summary").textContent.replace(/\d+/g,"")):[];
  m.innerHTML={play,army,units:unitsTab,tools,rules}[S.tab]();
  if(key===last)m.querySelectorAll("details").forEach(d=>{if(od.includes(d.querySelector("summary").textContent.replace(/\d+/g,"")))d.open=true});
  last=key;m.scrollTop=y;
  $("nav").innerHTML=TABS.map(t=>`<button data-a="tab:${t[0]}" class="${S.tab===t[0]?"on":""}" ${S.tab===t[0]?'aria-current="page"':""}>${t[1]}</button>`).join("");
  $("undo").hidden=!(undo.length&&G()&&S.tab==="play");
- let w="";if(S.tab==="play"&&G()&&!G().atk){const c=cur(),q=queue(G()),n=q[G().at+1];if(!c.end){const need=c.p==="R"&&!(G().r[c.r]||{}).first;
+ let w="";if(S.tab==="play"&&G()&&!G().atk&&ui.les==null){const c=cur(),q=queue(G()),n=q[G().at+1];if(!c.end){const need=c.p==="R"&&!(G().r[c.r]||{}).first;
   w=`<div class="wn">${btn("prev","Back","",G().at?"":"disabled")}${btn("next",need?"Pick who goes first":"Next: "+(n?(n.w?(n.w===c.w?"":S.game.duo?esc(pname(n.w==="y"?0:1))+", ":n.w==="y"?"your ":"their "):"")+(n.w===c.w||!n.w?n.t:n.t.toLowerCase()):""),"go",need?"disabled":"")}</div>`}}
  $("wn").innerHTML=w;save()}
 
 /* ---------- ACTIONS ---------- */
 const X=k=>on(sideOf(k),()=>G().u.find(x=>x.k===k));
 const act=k=>on(sideOf(k),()=>{const g=G(),i=tk()+k;return g.act[i]=g.act[i]||{}});
-const SAMPLE={skv:{form:0,tac:["Siege of Ashes","Flanking Firestorm"],regs:[["claw-gnaw","clanrats*","stormvermin","stormvermin","ratogors"],["greyseer","clanrats","ratling","wlc"],["bombardier","stormfiends","jezzails"]],aux:[]},
- std:{form:2,tac:["Siege of Ashes","Legend of the Parch"],regs:[["karkadrak","knights","varanguard","warriors","chariot"],["sorcerer","warriors","chosen","legionnaires"],["exalted","marauders","furies"]],aux:[]},
- obr:{form:1,tac:["Siege of Ashes","Flanking Firestorm"],regs:[["kavalos","deathriders","deathriders","archai"],["soulmason","guard","immortis","stalkers"],["boneshaper","guard*","crawler"]],aux:[]},
+const SAMPLE={skv:{form:0,tac:["Siege of Ashes","Flanking Firestorm"],regs:[["claw-gnaw","clanrats*","stormvermin","stormvermin"],["greyseer","clanrats","ratling","ratogors"],["bombardier","stormfiends","jezzails","wlc"]],aux:[]},
+ std:{form:2,tac:["Siege of Ashes","Legend of the Parch"],regs:[["karkadrak","knights","varanguard","warriors","legionnaires"],["sorcerer","warriors","chosen","chariot"],["lord-mount","marauders","furies"]],aux:[]},
+ obr:{form:1,tac:["Siege of Ashes","Flanking Firestorm"],regs:[["kavalos","deathriders","deathriders","archai"],["soulmason","guard","immortis","stalkers"],["ossifector","guard*","crawler"]],aux:[]},
  ser:{form:0,tac:["Siege of Ashes","Legend of the Parch"],regs:[["slann","saurus-guard","saurus","saurus","krox"],["scar-carno","lancers","rap-hunt"],["starpriest","skinks","stegadon","huanchi"]],aux:[]}};
 const inst=(id,rf)=>({k:"u"+(S.next++),id,rf:!!rf});
-const GA=new Set("use cmd cp n pl vp tac untac first dmg kill back cb res arr mv ac croll dep next prev".split(" "));
+const GA=new Set("deal csc cus cdi rein use cmd cp n pl vp tac untac first dmg kill back cb res arr mv ac croll dep next prev".split(" "));
 let wl;const awake=()=>{try{navigator.wakeLock?.request("screen").then(x=>wl=x).catch(()=>{})}catch(e){}};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&G())awake()});
 const A={
- tab(t){S.tab=t;ui.add=null;ui.sure="";ui.q=""},
+ tab(t){S.tab=t;ui.add=null;ui.mine=0;ui.sure="";ui.q=""},
  setfac(f){S.fac=f},
  duo(v){S.duo=+v},
+ kind(k){S.kind=k},
+ deal(v){S.game.deal=+v},
+ hide(k){ui["h"+k]=!ui["h"+k]},
+ csc(i){const g=G(),c=cur(),k=c.r+c.w;g.hand=g.hand.filter(x=>x!==+i);g.vlog[k]=(g.vlog[k]||0)+1;g.vp[0]+=1;toast("1 point scored.")},
+ cus(i){const g=G();g.hand=g.hand.filter(x=>x!==+i);toast(SPC[i][2])},
+ cdi(i){const g=G();g.hand=g.hand.filter(x=>x!==+i)},
+ rein(k){const x=X(k);x.d=0;x.rp=1;x.cb=0;x.st="field";x.pl="";act(k).m="d";G().used[tk()+"|rein"]=1;toast(nm(x)+" is back.")},
+ mine(v){ui.mine=+v;ui.q=""},
+ own(id,n){const u=UD[id],st=u.sz;S.own[id]=Math.max(0,(S.own[id]||0)+n*st);if(!S.own[id])delete S.own[id]},
+ auto(z){const b=autoList(S.fac,+z);if(!b)return toast("You need at least one Hero to lead the army.");const l=newList(),o=S.lists[S.fac];l.size=+z;l.tac=[...o.tac];l.form=o.form;l.regs=b.map(g=>({u:g.map(x=>inst(x.id,x.rf))}));S.lists[S.fac]=l;ui.mine=0;toast(`Built ${total(l)} of ${(+z).toLocaleString("en-GB")} points from your models.`)},
+ lesson(){ui.les=0;ui.L={};S.tab="play"},
+ lquit(){ui.les=null},
+ lsp(){ui.les=null;if(!S.game)S.kind="sp"},
+ lnext(c){const L=ui.L,s=LESSON[ui.les],R=n=>Array.from({length:n},d6);ui.ld=null;
+  if(c==="move"||c==="run"){L.ran=c==="run";L.run=d6()}
+  if(s.q){L.ans=s.q(L);L.right=+c===L.ans}
+  if(s.r==="charge"){L.c1=d6();L.c2=d6();ui.ld=[[L.c1,L.c2],0]}
+  if(s.r==="hit"){const r=R(11);L.hit=Math.max(3,r.filter(x=>x>2).length);ui.ld=[r,3]}
+  if(s.r==="wound"){const r=R(L.hit);L.wound=Math.max(1,r.filter(x=>x>2).length);ui.ld=[r,3]}
+  if(s.r==="save"){const r=R(L.wound);L.saved=Math.min(L.wound-1,r.filter(x=>x>5).length);L.dead=L.wound-L.saved;ui.ld=[r,6]}
+  if(s.r==="mysave"){const r=R(L.back);L.took=r.filter(x=>x<3).length;ui.ld=[r,3]}
+  if(L.dead!=null&&L.back==null)L.back=R((10-L.dead)*2+1).filter(x=>x>3).map(d6).filter(x=>x>4).length;
+  ui.les++},
  ed(f){S.fac=f;S.tab="army"},
  samp(f){const t=S.tab,o=S.fac;S.fac=f;A.sample();S.fac=o;S.tab=t;if(!S.fac)S.fac=f},
  rds(n){const g=G();g.rd=Math.max(0,g.rd-1);toast(n+": 1 point spent, "+g.rd+" left.")},
  start(){S.game=newGame();undo.length=0;open={};awake()},
  undo(){const u=undo.pop();if(u)S.game=JSON.parse(u)},
- next(){const g=G(),c=cur();if(c.p==="R"){const x=g.r[c.r];if(!x.cp){x.cp=1;g.cp=cpFor(g,c.r);for(const i of S.game.duo?[0,1]:[0])on(i,()=>{const g=G();if(season())g.rage=g.fury;if(g.fac==="obr")g.rd=Math.max(0,...onF().map(q=>{const k=UD[q.id].kw.find(k=>/^RELENTLESS/.test(k));return k?q.id==="obr-katakros"&&q.d>=10?4:+k.match(/\d+/)[0]:0}));if(c.r===4){let n=0;g.u.forEach(q=>{if(q.st==="res"&&!dead(q)){q.d=maxHp(q);q.st="field";n++}});if(n)toast("Units still in reserve are destroyed.")}})}}g.pop=null;if(g.duo)g.o.pop=null;ui.unb="";g.at++;ui.cast=null;ui.plu="";const n=cur();if(n.p==="R"&&!g.r[n.r])g.r[n.r]={vp:[...g.vp]}},
+ next(){const g=G(),c=cur();if(c.p==="R"){const x=g.r[c.r];if(!x.cp){x.cp=1;g.cp=cpFor(g,c.r);if(g.sh&&g.deal)for(const i of g.duo?[0,1]:[0])on(i,()=>{const q=G(),me=q.r[c.r],sz=seized(q,c.r,"me")&&!(me.vp&&me.vp[1]-me.vp[0]>=5);if(sz&&c.r>1){toast(pname(i)+" took a double turn, so draws no cards.");return}while(q.hand.length<3&&q.deck.length){q.hand=[...q.hand,q.deck[0]];q.deck=q.deck.slice(1)}});
+  for(const i of S.game.duo?[0,1]:[0])on(i,()=>{const g=G();if(g.sh)g.rd=SPEAR[g.sp].rd||0;if(season())g.rage=g.fury;if(g.fac==="obr"&&!g.sh)g.rd=Math.max(0,...onF().map(q=>{const k=UD[q.id].kw.find(k=>/^RELENTLESS/.test(k));return k?q.id==="obr-katakros"&&q.d>=10?4:+k.match(/\d+/)[0]:0}));if(c.r===4){let n=0;g.u.forEach(q=>{if(q.st==="res"&&!dead(q)){q.d=maxHp(q);q.st="field";n++}});if(n)toast("Units still in reserve are destroyed.")}})}}g.pop=null;if(g.duo)g.o.pop=null;ui.unb="";g.at++;ui.cast=null;ui.plu="";const n=cur();if(n.p==="R"&&!g.r[n.r])g.r[n.r]={vp:[...g.vp]};if(g.sh&&n.p==="R"&&g.tw[n.r]==null)g.tw[n.r]=g.twd[n.r-1];ui.h0=ui.h1=false},
  prev(){G().at=Math.max(0,G().at-1);ui.cast=null},
  first(w){const g=G(),r=cur().r,x=g.r[r]=g.r[r]||{vp:[...g.vp]};if(x.cp&&x.first!==w){if(Object.keys(g.act).some(k=>k[0]==r)||(g.duo&&Object.keys(g.o.act).some(k=>k[0]==r))||g.vlog[r+"y"]||g.vlog[r+"t"])return toast("This round has already started. Use Undo instead.");x.cp=0}x.first=w},
  open(k){open[k]=!open[k]},
@@ -770,7 +1007,7 @@ const A={
  cast(id,v){ui.magic=1;const p=id[0]==="p",a=d6(),b=p?0:d6(),t=a+b,bad=p?a===1:a+b===2,ok=!bad&&t+(p?G().rp:0)>=+v;ui.cast={id,ok,msg:p?`Rolled ${a}${G().rp?" plus "+G().rp+" saved":""}. ${bad?"A 1 always fails.":ok?"Answered! Spend the saved points.":"Not enough. You can save the roll as ritual points."}`:`Rolled ${a} and ${b}, total ${t}. ${bad?"Miscast! The Wizard takes D3 mortal damage.":ok?"Cast, unless they unbind it.":"Not enough."}`}},
  tag(t){toast(TAGN[t][1])},
  calc(k){const x=X(k),u=UD[x.id];S.tab="tools";ui.calc=Object.assign({},ui.calc,{u:u.id,mode:cur().p==="S"?"r":"m",ch:!!act(k).c,n:Object.fromEntries(u.w.map(w=>[u.id+w.n,alive(x)]))});setTimeout(()=>$("maths")?.scrollIntoView(),0)},
- finish(){const g=G(),t=g.tp[0]+g.tp[1]-g.otp[0]-g.otp[1],d=g.vp[0]-g.vp[1]||t;S.hist.unshift({r:g.duo?d>0?pname(0)+" won":d<0?pname(1)+" won":"Draw":d>0?"Win":d<0?"Loss":"Draw",f2:g.duo?g.o.fac:"",a:g.vp[0],b:g.vp[1],foe:g.foe,f:g.fac,d:new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})});S.game=null;undo.length=0;try{wl?.release()}catch(e){}},
+ finish(){const g=G(),t=g.tp[0]+g.tp[1]-g.otp[0]-g.otp[1],d=g.vp[0]-g.vp[1]||t;S.hist.unshift({r:g.duo?d>0?pname(0)+" won":d<0?pname(1)+" won":"Draw":d>0?"Win":d<0?"Loss":"Draw",f2:g.duo?g.o.fac:"",a:g.vp[0],b:g.vp[1],foe:g.foe,f:g.fac,sp:g.sh?SPEAR[g.sp].n:"",d:new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})});S.game=null;undo.length=0;try{wl?.release()}catch(e){}},
  quit(){if(ui.sure!=="quit"){ui.sure="quit";return}ui.sure="";S.game=null;undo.length=0;S.tab="play"},
  size(n){L().size=+n},
  add(w){ui.add=w;ui.q=""},noadd(){ui.add=null;ui.q=""},
@@ -796,7 +1033,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
  if(r!==1)render()});
 document.addEventListener("change",e=>{const c=e.target.dataset.c;if(!c)return;P=pick(e.target);const v=e.target.value,g=G();
  const m=c.match(/^(ht|art|ban|ltac|tac|otac)([01])$/);
- if(c==="sfac"){S.fac=v;ui.calc={}}else if(c==="d0"||c==="d1")S.d[+c[1]]=v;else if(/^ctg-/.test(c)){act(c.slice(4)).ct=v;if(v)X(v).cb=1}
+ if(c==="ml")g.ml=+v;else if(c==="realm")S.game.realm=v;else if(c==="tws")S.game.tw[cur().r]=+v;else if(c==="reg"||c==="enh")g[c]=+v;else if(c==="sp0"||c==="sp1")S.sp[+c[2]]=v;else if(c==="sfac"){S.fac=v;ui.calc={}}else if(c==="d0"||c==="d1")S.d[+c[1]]=v;else if(/^ctg-/.test(c)){act(c.slice(4)).ct=v;if(v)X(v).cb=1}
  else if(m){if(m[1]==="ltac")L().tac[+m[2]]=v;else if(/tac/.test(m[1]))g[m[1]][+m[2]]=v;else{L()[m[1]][+m[2]]=v;if(m[2]==="0"&&!v)L()[m[1]][1]=""}}
  else if(c==="form")L().form=+v;else if(/^f(sv|wd|tk|re|dg|ew)$/.test(c)){const k={fsv:"sv",fwd:"wd",ftk:"tk",fre:"re",fdg:"dg",few:"ew"}[c];g.atk[k]=k==="tk"||k==="dg"?v:+v}else if(c==="fewer"||c==="eye"||c==="plan"){g[c]=v;if(c==="eye"){g.da=g.ht[0]==="Favoured of the Pantheon"&&g.ht[1]===v&&v?3:0}}
  else if(c==="plu")ui.plu=v;else if(c==="dn"||c==="dt")ui[c]=+v;
@@ -816,7 +1053,8 @@ const atkW=a=>{const x=X(a.k),u=UD[x.id];return u.w.map((w,i)=>({w,i})).filter(q
 const live=a=>atkW(a).filter(q=>a.er?q.i===a.ew:(a.n[q.i]??0)>0);
 const hitNeed=(a,w)=>Math.max(2,Math.min(6,+w.h-Math.max(-1,Math.min(1,(a.aoa?1:0)+(a.hp1?1:0)-(a.cov?1:0)-(a.cf?1:0)))));
 const wndNeed=(a,w)=>Math.max(2,Math.min(6,+w.wo-(a.wp1||a.pit?1:0)));
-const rendOf=(a,w)=>+w.re+({antiInf:"INF",antiCav:"CAV",antiHero:"HERO",antiMon:"MON"}[w.t.find(t=>/^anti(Inf|Cav|Hero|Mon)$/.test(t))]===a.tk&&a.tk||a.tu&&has(UD[X(a.tu).id],{antiInf:"INFANTRY",antiCav:"CAVALRY",antiHero:"HERO",antiMon:"MONSTER"}[w.t.find(t=>/^anti(Inf|Cav|Hero|Mon)$/.test(t))]||"-")?1:0)+(w.t.includes("antiCharge")&&a.tch?1:0)+(UD[X(a.k).id].id==="std-knights"&&w.n==="Cursed Lance"&&a.ch?1:0);
+const tagsOf=(a,w)=>w.t.some(q=>/^crit/.test(q))||w.t.includes("hitM")?w.t:a.xm?[...w.t,"critM"]:a.x2?[...w.t,"crit2"]:w.t;
+const rendOf=(a,w)=>(a.rp?1:0)+ +w.re+({antiInf:"INF",antiCav:"CAV",antiHero:"HERO",antiMon:"MON"}[w.t.find(t=>/^anti(Inf|Cav|Hero|Mon)$/.test(t))]===a.tk&&a.tk||a.tu&&has(UD[X(a.tu).id],{antiInf:"INFANTRY",antiCav:"CAVALRY",antiHero:"HERO",antiMon:"MONSTER"}[w.t.find(t=>/^anti(Inf|Cav|Hero|Mon)$/.test(t))]||"-")?1:0)+(w.t.includes("antiCharge")&&a.tch?1:0)+(/knights$/.test(X(a.k).id)&&w.n==="Cursed Lance"&&a.ch?1:0);
 const savNeed=(a,w)=>+a.sv>6?7:Math.max(2,+a.sv+rendOf(a,w)-(a.aod?1:0)+(a.tu&&act(a.tu).aoa?1:0));
 const foes=()=>on(1-P,onF);
 function startW(a){const l=live(a);if(a.wi>=l.length)return aEnd(a);const w=l[a.wi].w,x=X(a.k),n=a.n[l[a.wi].i]||0;a.c={};a.dice=null;
@@ -832,7 +1070,7 @@ function toSave(a){const w=live(a)[a.wi].w,c=a.c;c.sd=(c.wnd||0)+(c.auto||0);if(
 function step(a,v,s){const l=live(a),w=l[a.wi]&&l[a.wi].w,c=a.c;a.dice=null;
  if(a.st==="aim"){a.wi=0;a.sum=0;a.log=[];return startW(a)}
  if(a.st==="att"){c.att=v+c.bonus;a.st=c.att?"hit":"res";if(!c.att)doneW(a,0);return}
- if(a.st==="hit"){v=Math.min(v,c.att);s=Math.min(s||0,v);if(!v)return doneW(a,0);const t=a.er?[]:w.t;
+ if(a.st==="hit"){v=Math.min(v,c.att);s=Math.min(s||0,v);if(!v)return doneW(a,0);const t=a.er?[]:tagsOf(a,w);
   if(t.includes("hitM")||w.t.includes("hitM")){c.mort=v;return toDmg(a)}
   c.mort=t.includes("critM")?s:0;c.auto=t.includes("critW")?s:0;c.wd=v-c.mort-c.auto+(t.includes("crit2")?s:0);if(c.wd)a.st="wnd";else{c.wnd=0;toSave(a)}return}
  if(a.st==="wnd"){c.wnd=Math.min(v,c.wd);return toSave(a)}
@@ -859,7 +1097,7 @@ function flow(){const g=G(),a=g.atk,x=X(a.k),u=UD[x.id],c=a.c||{};
  const top=`<div class="row" style="flex-wrap:nowrap;margin-bottom:9px"><h2 style="flex:1">${a.t==="d"?"Defending with ":a.er?"Eruption of Fury: ":a.m==="r"?"Shooting with ":"Fighting with "}${esc(nm(x))}</h2>${btn("fquit",a.st==="end"?"Done":"Cancel","sm")}</div>`;
  let b="";
  if(a.t==="d"){const cmd=g.used["C"+pk()+"All-out Defence"];
-  if(a.st==="aim")b=`<p>Let your opponent roll to hit and to wound. Then ask them these questions.</p><label class="f"><span>How many attacks wounded?</span><input id="dw" data-i="dw" type="number" inputmode="numeric" min="0" value="${a.w??""}"></label><div class="row eq">${sel("fre",[0,1,2,3,4],a.re,"Rend")}${sel("fdg",["1","2","3","4","5","6","D3","D6","D3+1","D3+3"],a.dg,"Damage each")}</div><div class="row eq"><label class="f"><span>Mortal damage too</span><input id="dm" data-i="dm" type="number" inputmode="numeric" min="0" value="${a.mo||""}"></label>${sel("fwd",[[0,"None"],[4,"4+"],[5,"5+"],[6,"6+"]],a.wd,"Your ward")}</div><p class="soft s">Your ward is filled in from the card. Change it if another rule gives you one.</p>${g.fac==="obr"&&g.rd>0?`<div class="row" style="margin-bottom:7px">${a.inv5?"<b>Inviolate Legions is on: 5+ ward.</b>":btn("finv","Inviolate Legions: 5+ ward, 1 point","sm")}</div>`:""}<div class="row">${a.aod?`<b>All-out Defence is on: +1 to your saves.</b>`:btn("faod","All-out Defence: +1 to saves, 1 CP","sm",cmd||g.cp[0]<1?"disabled":"")}</div><div class="row eq" style="margin-top:10px">${btn("fnext","Next","go")}</div>`;
+  if(a.st==="aim")b=`<p>Let your opponent roll to hit and to wound. Then ask them these questions.</p><label class="f"><span>How many attacks wounded?</span><input id="dw" data-i="dw" type="number" inputmode="numeric" min="0" value="${a.w??""}"></label><div class="row eq">${sel("fre",[0,1,2,3,4],a.re,"Rend")}${sel("fdg",["1","2","3","4","5","6","D3","D6","D3+1","D3+3"],a.dg,"Damage each")}</div><div class="row eq"><label class="f"><span>Mortal damage too</span><input id="dm" data-i="dm" type="number" inputmode="numeric" min="0" value="${a.mo||""}"></label>${sel("fwd",[[0,"None"],[4,"4+"],[5,"5+"],[6,"6+"]],a.wd,"Your ward")}</div><p class="soft s">Your ward is filled in from the card. Change it if another rule gives you one.</p>${g.fac==="obr"&&!g.sh&&g.rd>0?`<div class="row" style="margin-bottom:7px">${a.inv5?"<b>Inviolate Legions is on: 5+ ward.</b>":btn("finv","Inviolate Legions: 5+ ward, 1 point","sm")}</div>`:""}<div class="row" ${sh()?"hidden":""}>${a.aod?`<b>All-out Defence is on: +1 to your saves.</b>`:btn("faod","All-out Defence: +1 to saves, 1 CP","sm",cmd||g.cp[0]<1?"disabled":"")}</div><div class="row eq" style="margin-top:10px">${btn("fnext","Next","go")}</div>`;
   if(a.st==="sv")b=ask(`Roll ${a.w} ${a.w===1?"die":"dice"}. You need ${dNeed(a)}+ to save.`,`Your save is ${u.sv}+${+a.re?`, and Rend ${a.re} makes it harder`:""}${a.aod?", with +1 from All-out Defence":""}${act(a.k).aoa?", with -1 from All-out Attack":""}.`,"How many failed?");
   if(a.st==="dm")b=ask(`Your opponent rolls a ${a.dg.replace(/\+\d/,"")} for each of the ${a.fail} failed saves${/\+/.test(a.dg)?", adding "+a.dg.split("+")[1]+" to each":""}.`,"Add them all together.","Total damage");
   if(a.st==="wd")b=ask(`Roll ${a.raw} ${a.raw===1?"die":"dice"} for your ward. Each ${a.wd}+ cancels 1 damage.`,a.ns?"No save was possible against that much Rend.":"","How many did you cancel?");
@@ -871,13 +1109,13 @@ function flow(){const g=G(),a=g.atk,x=X(a.k),u=UD[x.id],c=a.c||{};
  if(a.st==="aim"&&duo()&&!a.tu){const l=foes(),near=a.m==="m"?l.filter(q=>q.cb):l,rest=a.m==="m"?l.filter(q=>!q.cb):[];const bt=q=>btn("ftu:"+q.k,`${esc(nm(q))}<br><span class="s" style="font-weight:500">${models(q)>1?alive(q)+" models":maxHp(q)-q.d+" health left"}, save ${plus(UD[q.id].sv)}</span>`);return top+`<div class="c">${a.m==="m"?"<p><b>First, pile in.</b> Move each model up to 3\" closer to the enemy.</p>":"<p>Pick an enemy you can see, within range.</p>"}<h3>Which unit are you attacking?</h3>${near.length?`<div class="tgt">${near.map(bt).join("")}</div>`:a.m==="m"?"<p>No enemy is marked as in combat yet. Pick from the list below.</p>":"<p>No enemy units are on the table.</p>"}${rest.length?`<details ${near.length?"":"open"}><summary>Other enemy units</summary><div class="tgt">${rest.map(bt).join("")}</div></details>`:""}</div>`}
  if(a.st==="aim"){const T=a.tu&&X(a.tu),ws=atkW(a),rem=u.ab.filter(q=>q.fr==="p"&&(q.ph==="F"&&a.m==="m"||q.ph==="S"&&a.m==="r"&&q.who!=="t"));
   b=`${a.er?`<p>Pick a melee weapon and spend up to 3 rage dice. You get one attack for each die.</p>${sel("few",ws.map(q=>[q.i,q.w.n]),a.ew,"Weapon")}<div class="row">${[1,2,3].filter(n=>n<=g.rage).map(n=>btn("fer:"+n,n+(n===1?" die":" dice"),"sm",`aria-pressed="${a.er===n}"`)).join("")}</div>`:`<p>${a.m==="m"?"<b>First, pile in.</b> Move each model up to 3\" closer to the enemy.":`Pick an enemy you can see, within range.`}</p><h3>How many models are using each weapon?</h3>${ws.map(q=>`<div class="ln"><div><b>${esc(q.w.n)}</b><br><span class="soft s">${q.w.r?q.w.rng+'" range, ':""}${spell(q.w.a)} attacks each</span></div><div class="row" style="flex-wrap:nowrap">${btn(`fn:${q.i}:-1`,"-","sm",'aria-label="Fewer"')}<b style="min-width:22px;text-align:center">${a.n[q.i]??0}</b>${btn(`fn:${q.i}:1`,"+","sm",'aria-label="More"')}</div></div>`).join("")}`}
-  ${T?`<h3>Target: ${esc(nm(T))}</h3><p>Save ${plus(a.sv)}. ${models(T)>1?alive(T)+" models with "+UD[T.id].hp+" Health each":maxHp(T)-T.d+" health left"}.${a.tch?" It charged this turn.":""}</p><div class="row eq">${sel("fwd",[[0,"None"],[3,"3+"],[4,"4+"],[5,"5+"],[6,"6+"]],a.wd,"Ward (from its card)")}${btn("ftu:","Pick another target","sm")}</div>${on(1-a.sd,()=>{const r=UD[T.id].ab.filter(q=>q.fr==="p"&&/hit|save|ward|damage|Rend/i.test(q.t)&&(q.ph==="F"||q.ph==="S"));return r.length?`<div class="warn"><b>Target's rules:</b><ul style="margin:3px 0">${r.map(q=>`<li>${esc(q.n)}: ${esc(q.t)}</li>`).join("")}</ul></div>`:""})}${on(1-a.sd,()=>G().fac==="obr"&&G().rd>0)?`<div class="row">${a.inv5?"<b>Inviolate Legions is on: 5+ ward.</b>":btn("finv","Inviolate Legions: 5+ ward, 1 point","sm")}</div>`:""}`:`<h3>Who are you attacking?</h3><p class="soft s">Ask your opponent for these.</p><div class="row eq">${sel("fsv",[[2,"2+"],[3,"3+"],[4,"4+"],[5,"5+"],[6,"6+"],[7,"None"]],a.sv,"Save")}${sel("fwd",[[0,"None"],[3,"3+"],[4,"4+"],[5,"5+"],[6,"6+"]],a.wd,"Ward")}${sel("ftk",[["","Other"],["INF","Infantry"],["CAV","Cavalry"],["HERO","Hero"],["MON","Monster"]],a.tk,"Type")}</div>`}
-  <h3>Does any of this apply?</h3><div class="row">${a.m==="m"?tog("ch","My unit charged"):""}${!T&&ws.some(q=>q.w.t.includes("antiCharge"))?tog("tch","They charged"):""}${tog("cov","They're in cover: -1 to hit")}${tog("hp1","Another rule: +1 to hit")}${tog("wp1","Another rule: +1 to wound")}${tog("xa","Another rule: +1 Attacks")}${T?a.aod?"<b>All-out Defence is on: +1 to their saves.</b>":btn("ftaod",esc(pname(1-a.sd))+": All-out Defence, 1 CP","sm",on(1-a.sd,()=>G().used["C"+pk()+"All-out Defence"]||G().cp[0]<1)?"disabled":""):tog("aod","They use All-out Defence")}</div>
-  ${a.er?"":`<div class="row" style="margin-top:8px">${a.aoa?"<b>All-out Attack is on: +1 to hit.</b>":btn("faoa","All-out Attack: +1 to hit, 1 CP","sm",g.used["C"+pk()+"All-out Attack"]||g.cp[0]<1?"disabled":"")}</div>`}
-  ${g.fac==="obr"&&g.rd>0&&a.m==="m"?`<div class="row" style="margin-top:8px">${a.pit?"<b>Pitiless Assault is on: +1 to wound.</b>":btn("fpit","Pitiless Assault: +1 to wound, 1 point","sm")}</div>`:""}
+  ${T?`<h3>Target: ${esc(nm(T))}</h3><p>Save ${plus(a.sv)}. ${models(T)>1?alive(T)+" models with "+UD[T.id].hp+" Health each":maxHp(T)-T.d+" health left"}.${a.tch?" It charged this turn.":""}</p><div class="row eq">${sel("fwd",[[0,"None"],[3,"3+"],[4,"4+"],[5,"5+"],[6,"6+"]],a.wd,"Ward (from its card)")}${btn("ftu:","Pick another target","sm")}</div>${on(1-a.sd,()=>{const r=UD[T.id].ab.filter(q=>q.fr==="p"&&/hit|save|ward|damage|Rend/i.test(q.t)&&(q.ph==="F"||q.ph==="S"));return r.length?`<div class="warn"><b>Target's rules:</b><ul style="margin:3px 0">${r.map(q=>`<li>${esc(q.n)}: ${esc(q.t)}</li>`).join("")}</ul></div>`:""})}${on(1-a.sd,()=>G().fac==="obr"&&!G().sh&&G().rd>0)?`<div class="row">${a.inv5?"<b>Inviolate Legions is on: 5+ ward.</b>":btn("finv","Inviolate Legions: 5+ ward, 1 point","sm")}</div>`:""}`:`<h3>Who are you attacking?</h3><p class="soft s">Ask your opponent for these.</p><div class="row eq">${sel("fsv",[[2,"2+"],[3,"3+"],[4,"4+"],[5,"5+"],[6,"6+"],[7,"None"]],a.sv,"Save")}${sel("fwd",[[0,"None"],[3,"3+"],[4,"4+"],[5,"5+"],[6,"6+"]],a.wd,"Ward")}${sel("ftk",[["","Other"],["INF","Infantry"],["CAV","Cavalry"],["HERO","Hero"],["MON","Monster"]],a.tk,"Type")}</div>`}
+  <h3>Does any of this apply?</h3><div class="row">${a.m==="m"?tog("ch","My unit charged"):""}${!T&&ws.some(q=>q.w.t.includes("antiCharge"))?tog("tch","They charged"):""}${tog("cov","They're in cover: -1 to hit")}${tog("hp1","Another rule: +1 to hit")}${tog("wp1","Another rule: +1 to wound")}${tog("xa","Another rule: +1 Attacks")}${tog("rp","Another rule: +1 Rend")}${tog("x2","Another rule: Crit (2 Hits)")}${tog("xm","Another rule: Crit (Mortal)")}${sh()?"":T?a.aod?"<b>All-out Defence is on: +1 to their saves.</b>":btn("ftaod",esc(pname(1-a.sd))+": All-out Defence, 1 CP","sm",on(1-a.sd,()=>G().used["C"+pk()+"All-out Defence"]||G().cp[0]<1)?"disabled":""):tog("aod","They use All-out Defence")}</div>
+  ${a.er||sh()?"":`<div class="row" style="margin-top:8px">${a.aoa?"<b>All-out Attack is on: +1 to hit.</b>":btn("faoa","All-out Attack: +1 to hit, 1 CP","sm",g.used["C"+pk()+"All-out Attack"]||g.cp[0]<1?"disabled":"")}</div>`}
+  ${g.fac==="obr"&&!g.sh&&g.rd>0&&a.m==="m"?`<div class="row" style="margin-top:8px">${a.pit?"<b>Pitiless Assault is on: +1 to wound.</b>":btn("fpit","Pitiless Assault: +1 to wound, 1 point","sm")}</div>`:""}
   ${rem.length?`<div class="warn"><b>Remember:</b><ul style="margin:3px 0">${rem.map(q=>`<li>${esc(q.n)}: ${esc(q.t)}</li>`).join("")}</ul></div>`:""}${x.pl==="Khorne"&&a.m==="m"&&!a.er?"<p>Khorne's +1 Attacks is added for you.</p>":""}<div class="row eq" style="margin-top:10px">${btn("fnext","Start rolling","go",l.length?"":"disabled")}</div>`}
  if(w&&a.st==="att"){const n=a.n[l[a.wi].i];b=ask(`Roll ${spell(w.a)} for ${n===1?"your model":`each of your ${n} models`} to see how many attacks you get.`,`Add it all up.${c.bonus?` I'll add ${c.bonus} extra for you.`:""}`,"Total rolled")}
- if(w&&a.st==="hit"){const t=w.t.find(q=>/^crit/.test(q));b=ask(`Roll ${c.att} ${c.att===1?"die":"dice"} to hit. You need ${hitNeed(a,w)}+.`,a.er?"Each natural 6 also deals D3 mortal damage to every enemy in combat with this unit. Each natural 1 deals D3 damage to your own unit, with no ward. Critical hits don't count.":t?`${TAGN[t][0]}: ${TAGN[t][1]}`:"","How many hit?",t&&!a.er)}
+ if(w&&a.st==="hit"){const t=tagsOf(a,w).find(q=>/^crit/.test(q));b=ask(`Roll ${c.att} ${c.att===1?"die":"dice"} to hit. You need ${hitNeed(a,w)}+.`,a.er?"Each natural 6 also deals D3 mortal damage to every enemy in combat with this unit. Each natural 1 deals D3 damage to your own unit, with no ward. Critical hits don't count.":t?`${TAGN[t][0]}: ${TAGN[t][1]}`:"","How many hit?",t&&!a.er)}
  if(w&&a.st==="wnd")b=ask(`Roll ${c.wd} ${c.wd===1?"die":"dice"} to wound. You need ${wndNeed(a,w)}+.`,[c.mort?`Your ${c.mort} natural 6s skip this and deal mortal damage.`:"",c.auto?`Your ${c.auto} natural 6s wound automatically.`:""].join(" "),"How many wounded?");
  if(w&&a.st==="sv"){const r=rendOf(a,w);b=ask(`Your opponent rolls ${c.sd} ${c.sd===1?"die":"dice"} to save. They need ${savNeed(a,w)}+.`,r?`Your Rend ${r} makes their ${a.sv}+ save harder.`:"No Rend, so they use their normal save.","How many failed?")}
  if(w&&a.st==="dm")b=ask(`Roll a ${w.d.replace(/\+\d/,"")} for each of the ${c.inst} attacks that got through${c.b?", adding 1 to each because you charged":""}.`,"Add them all together.","Total damage");
@@ -894,7 +1132,7 @@ Object.assign(A,{
  fpit(){G().rd--;G().atk.pit=1},
  trage(n){const a=S.game.atk;a.rr=null;on(1-a.sd,()=>{const g=G();n=Math.min(+n,g.rage);g.rage-=n;g.fury=Math.max(0,g.fury-n);if(n){a.rr=rollN(n);a.left=Math.max(0,a.sum-a.rr.filter(q=>q>2).length)}});aHurt(a)},
  atk(k,m,er,cf){const x=X(k),g=G(),u=UD[x.id],t=g.tg||{sv:4,wd:0,tk:""};ui.fx=ui.fs=undefined;const nW=u.w.filter(w=>m==="r"?w.r:!w.r).length;
-  er=+er||0;g.atk={t:"a",sd:P,tu:"",cf:+cf||0,k,m,st:"aim",n:Object.fromEntries(u.w.map((w,i)=>[i,/champion/.test(w.n)?1:/1 in 3/.test(w.n)?Math.floor(alive(x)/3):u.w.some(q=>/1 in 3/.test(q.n))&&!w.r?alive(x)-Math.floor(alive(x)/3):/Stormfiends/.test(u.n)?1:alive(x)])),wi:0,sum:0,log:[],c:{},sv:t.sv,wd:t.wd,tk:t.tk,ch:m==="m"&&act(k).c?1:0,er:er?1:0,ew:er?u.w.findIndex(w=>!w.r):-1}},
+  er=+er||0;g.atk={t:"a",sd:P,tu:"",cf:+cf||0,k,m,st:"aim",n:Object.fromEntries(u.w.map((w,i)=>[i,/champion/.test(w.n)?1:/1 in 3/.test(w.n)?Math.floor(alive(x)/3):u.w.some(q=>/1 in 3/.test(q.n))&&!w.r?alive(x)-Math.floor(alive(x)/3):/Stormfiends/.test(u.n)?/\(2 models\)/.test(w.n)?2:1:/\(1 model\)/.test(w.n)?1:alive(x)])),wi:0,sum:0,log:[],c:{},sv:t.sv,wd:t.wd,tk:t.tk,ch:m==="m"&&act(k).c?1:0,er:er?1:0,ew:er?u.w.findIndex(w=>!w.r):-1}},
  def(k){ui.fx=undefined;G().atk={t:"d",k,st:"aim",re:0,dg:"1",wd:wardOf(X(k)),mo:0,c:{}}},
  fquit(){const g=G(),a=g.atk;if(a.t==="a"&&a.st==="end"&&!a.er)act(a.k)[a.m==="r"?"s":"f"]=1;g.atk=null},
  ft(k){const a=G().atk;a[k]=a[k]?0:1},
@@ -916,7 +1154,7 @@ Object.assign(A,{
  plan(){G().plan=PLANS[Math.floor(Math.random()*12)].n},
  role(r){const g=G();g.role=r;g.fury=r==="a"?1:2;if(g.duo)g.o.fury=r==="a"?2:1},
  simple(v){G().simple=+v;G().rage=0;if(S.game.duo)S.game.o.rage=0},
- sc(i){const g=G(),c=cur(),k=c.r+c.w,j=c.w==="y"?0:1,p=PLANS.find(p=>p.n===g.plan),l=g.bp[k]=g.bp[k]||[],n=+i,had=l.includes(n);g.bp[k]=had?l.filter(q=>q!==n):[...l,n];const d=(had?-1:1)*p.sc[n][1];g.vlog[k]=(g.vlog[k]||0)+d;g.vp[j]+=d},
+ sc(i){const g=G(),c=cur(),k=c.r+c.w,j=c.w==="y"?0:1,p=plan(),l=g.bp[k]=g.bp[k]||[],n=+i,had=l.includes(n);g.bp[k]=had?l.filter(q=>q!==n):[...l,n];const d=(had?-1:1)*p.sc[n][1];g.vlog[k]=(g.vlog[k]||0)+d;g.vp[j]+=d},
  pop(){const g=G();g.pop={r:d6()};g.used[tk()+"|pop"]=1},
  popi(){const g=G();g.rage+=2;g.fury=Math.min(7,g.fury+2);g.pop.d="You gained 2 rage dice and 2 fury."},
  popm(){G().pop.d="+1 to that Hero's casting or chanting rolls this turn."},
@@ -924,6 +1162,8 @@ Object.assign(A,{
  unb(){const a=d6(),b=d6();ui.unb=`You rolled ${a} and ${b}, total ${a+b}. If that beats their casting roll, the spell is stopped.`}});
 "ftu ftaod finv fpit trage rds atk def fquit ft fn fer faoa faod frage fnext mroll ret cfail plan role simple sc pop popi popm popu".split(" ").forEach(k=>GA.add(k));
 
+/* offline copy: only where sw.js sits beside the page (the GitHub version) */
+if(window.RC_OFFLINE&&"serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(()=>{ui.off="Ready. This app now opens without the internet, and updates itself when you're back online.";if(S.tab==="tools")render()}).catch(()=>{});
 render();
 }
 
