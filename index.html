@@ -1038,7 +1038,9 @@ document.addEventListener("change",e=>{const c=e.target.dataset.c;if(!c)return;P
  else if(c==="form")L().form=+v;else if(/^f(sv|wd|tk|re|dg|ew)$/.test(c)){const k={fsv:"sv",fwd:"wd",ftk:"tk",fre:"re",fdg:"dg",few:"ew"}[c];g.atk[k]=k==="tk"||k==="dg"?v:+v}else if(c==="fewer"||c==="eye"||c==="plan"){g[c]=v;if(c==="eye"){g.da=g.ht[0]==="Favoured of the Pantheon"&&g.ht[1]===v&&v?3:0}}
  else if(c==="plu")ui.plu=v;else if(c==="dn"||c==="dt")ui[c]=+v;
  else if(c==="cu"){ui.calc.u=v;ui.calc.n={}}else ui.calc[{csv:"sv",cwd:"wd",chp:"hp",ctk:"tk"}[c]]=c==="ctk"?v:+v;
- P=0;render();$(c)?.focus()});
+ P=0;e.target.blur();render();if(keys)$(c)?.focus()});
+/* On iPad and iPhone, focusing a drop-down opens its menu again, so only do it for keyboard users. */
+let keys=false;document.addEventListener("keydown",()=>keys=true,true);["pointerdown","touchstart"].forEach(t=>document.addEventListener(t,()=>keys=false,true));
 document.addEventListener("input",e=>{const c=e.target.dataset.i;if(!c)return;const v=e.target.value;
  P=pick(e.target);if(c==="q"){ui.q=v;const p=e.target.selectionStart;render();$("q").focus();$("q").setSelectionRange(p,p)}
  else if(c==="fx"||c==="fs")ui[c]=v;else if(c==="dw"||c==="dm"){G().atk[c==="dw"?"w":"mo"]=v;save()}else if(c==="extra"){L().extra=Math.max(0,+v||0);save()}else{S.game[c]=v;save()}P=0});
