@@ -1,5 +1,5 @@
 /* Keeps a copy of the app so it opens without the internet. Online, the newest version always wins. */
-const C="rc-5f59e1249d",FILES=["./","index.html","manifest.webmanifest","icon-rc-v1.png"];
+const C="rc-a8d72b5818",FILES=["./","index.html","manifest.webmanifest","icon-rc-v1.png"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:"reload"})))).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("rc-")&&x!==C&&x!=="rc-fonts").map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 const wait=(p,ms)=>new Promise((ok,no)=>{setTimeout(no,ms);p.then(ok,no)});
