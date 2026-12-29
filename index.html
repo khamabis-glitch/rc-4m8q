@@ -609,7 +609,7 @@ const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=
 /* Two players share one game. P says whose side we are drawing or changing: 0 or 1.
    For side 1, G() is a mirror: "my" units, points and turns are player 2's. */
 let P=0;
-const SIDE=new Set("fac u size form ht art ban fury rage gn da eye rp rd ast dep used act under vlog bp tdone pop tg sp reg enh hand deck ml lored".split(" "));
+const SIDE=new Set("fac u size form ht art ban fury rage gn da eye rp rd ast dep used act under vlog bp tdone pop tg sp reg enh hand deck ml casts unbs".split(" "));
 const flipA=a=>new Proxy(a,{get:(t,k)=>k==="0"?t[1]:k==="1"?t[0]:t[k],set:(t,k,v)=>{t[k==="0"?1:k==="1"?0:k]=v;return true}});
 const MIR={tp:"otp",otp:"tp",tac:"otac",otac:"tac",me:"foe",foe:"me"},SW={a:"d",d:"a",me:"them",them:"me"};
 const views=new WeakMap();
@@ -625,7 +625,8 @@ const F=()=>{if(sh()){const g=G();return spF(g.sp,g.reg,g.enh)}return FACS[FK()]
 const pname=i=>i?S.game.foe||(S.game.duo?"Player 2":"Your opponent"):S.game.me||(S.game.duo?"Player 1":"You");
 const UD={};for(const k in FACS)FACS[k].units.forEach(u=>UD[u.id]=u);SPU.forEach(u=>UD[u.id]=u);
 const has=(u,k)=>u.kw.some(x=>x===k||x.startsWith(k+" ("));
-const d6=()=>1+Math.floor(Math.random()*6);
+let rolled=false;/* set whenever the app rolls dice, so a roll can never be undone */
+const d6=()=>{rolled=true;return 1+Math.floor(Math.random()*6)};
 let tt;const toast=t=>{$("toast").textContent=t;$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),2400)};
 const btn=(a,t,c="",x="")=>`<button class="b ${c}" data-a="${esc(a)}" ${x}>${t}</button>`;
 const opts=(o,v)=>o.map(x=>{const[k,n]=Array.isArray(x)?x:[x,x];return`<option value="${esc(k)}"${String(k)===String(v)?" selected":""}>${esc(n)}</option>`}).join("");
@@ -727,7 +728,13 @@ function nowAbs(w,p){const g=G(),f=F(),o=[];
  g.u.forEach(x=>{const u=UD[x.id];if(dead(x)&&!/destroyed/.test(u.ab.map(a=>a.t).join()))return;
   u.ab.filter(ok).forEach(a=>{if(dead(x)&&!/destroyed/.test(a.t))return;o.push({a,src:nm(x),k:x.k})})});
  return o}
-const castB=(a,x)=>{const m=a.t.match(/^Cast (\d+)/);if(!m)return"";const id="w"+(x.k+a.n).replace(/[^A-Za-z0-9]/g,""),c=ui.cast&&ui.cast.id===id?ui.cast:null;return`<div class="row" style="margin-top:6px">${btn("cast:"+id+":"+m[1],"Roll 2D6 to cast","sm")}</div>${c?`<b style="color:var(--${c.ok?"acc":"hurt"})">${c.msg}</b>`:""}`};
+const lvl=(k)=>onF().reduce((n,x)=>{const q=UD[x.id].kw.find(q=>q.startsWith(k));return n+(q?+(q.match(/\d+/)||[1])[0]:k==="WIZARD"&&UD[x.id].ab.some(a=>/is a Wizard/.test(a.t))?1:0)},0);
+const FREE=/^s(0|3)$/;/* Bonereaper spells that can be cast more than once a turn */
+const castsNow=()=>((G().casts||{})[tk()]||[]);
+/* one roll per spell per turn, and no more spells than your Wizards can cast */
+function castUI(id,v,p){const l=castsNow(),mine=l.filter(q=>q.id===id),again=!sh()&&G().fac==="obr"&&FREE.test(id),max=sh()?99:lvl(p?"PRIEST":"WIZARD"),used=l.filter(q=>(q.id[0]==="p")===!!p).length,full=used>=max;
+ return{b:mine.length&&!again?`<b class="soft">Rolled</b>`:btn(`cast:${id}:${v}`,mine.length?"Cast again":p?"Roll D6":"Roll 2D6","sm",full?"disabled":""),m:mine.map(q=>`<br><b style="color:var(--${q.ok?"acc":"hurt"})">${q.msg}</b>`).join(""),left:Math.max(0,max-used)}}
+const castB=(a,x)=>{const m=a.t.match(/^Cast (\d+)/);if(!m)return"";const id="w"+(x.k+a.n).replace(/[^A-Za-z0-9]/g,""),c=castUI(id,m[1]);return`<div class="row" style="margin-top:6px">${c.b}</div>${c.m.replace("<br>","")}`};
 /* battle tactic cards (Spearhead) */
 const cardH=(i,b)=>`<div class="ab"><b>${SPC[i][0]}</b><br><b class="soft">Score:</b> ${SPC[i][1]}<br><b class="soft">Or command:</b> ${SPC[i][2]}<div class="row" style="margin-top:6px">${b}</div></div>`;
 function cardBox(w,p){const g=G(),c=cur(),own=S.game.deal,mineTurn=w==="y",k=(duo()?P:0);if(!own)return p==="E"?"":`<details class="c"><summary>Battle tactic cards</summary><p>You can use a card's command when it fits. Then discard it.</p>${SPC.map((_,i)=>cardH(i,"")).join("")}</details>`;
@@ -747,7 +754,7 @@ const steps=k=>{const q=sh()&&WHYS[k]||WHY[k];return`<p style="font-size:18px;fo
 const plan=()=>S.game.sh?SPLAN:PLANS.find(p=>p.n===G().plan);
 const twist=(w,p,r)=>{const q=plan();if(!q||!season())return"";const u=under(G(),r),l=q.tw.filter(t=>t[2]===p&&!(w==="t"&&"HMF".includes(p)&&p!=="F"));return l.length?`<div class="c"><h3 style="margin-top:0">Battleplan rule: ${esc(q.n)}</h3>${l.map(t=>`<div class="ab"><b>${esc(t[0])}</b>${t[1]==="u"?` <span class="soft s">${u<0?"":duo()?esc(pname(u===P?0:1))+" is the underdog":""}${u>=0&&duo()?"":u===0?"you are the underdog, so this is yours":u===1?"your opponent is the underdog, so this is theirs":"nobody is the underdog this round"}</span>`:""}<br>${esc(t[3])}</div>`).join("")}</div>`:""};
 function power(){const g=G();if(!season())return"";const u=g.used[tk()+"|pop"],p=g.pop;return`<div class="c"><h3 style="margin-top:0">Place of Power</h3>${!u?`<p>At the start of any turn, one of your Heroes within 3" of a Place of Power can try to use it.</p>${btn("pop","A Hero tries it: roll a die","sm")}`:!p?"":p.r===1?`<p><b>Rolled a 1.</b> It backfires. That Hero takes D3 mortal damage: tap them below to record it.</p>`:p.d?`<p>${p.d}</p>`:`<p><b>Rolled a ${p.r}: it works.</b> Pick one.</p><div class="row">${btn("popi","2 rage dice and +2 fury","sm")}${btn("popm","+1 to cast or chant","sm")}${btn("popu","Unbind or banish","sm")}</div>`}</div>`}
-const unbind=()=>!sh()&&onF().some(x=>has(UD[x.id],"WIZARD"))?`<div class="c"><h3 style="margin-top:0">Stop a spell</h3><p>If they cast within 30" of your Wizard, you can roll 2D6. You must beat their casting roll. Each Wizard can try as many times as the number after their keyword.</p>${btn("unb","Roll 2D6","sm")}${ui.unb?`<p><b>${ui.unb}</b></p>`:""}</div>`:"";
+const unbind=()=>!sh()&&onF().some(x=>has(UD[x.id],"WIZARD"))?`<div class="c"><h3 style="margin-top:0">Stop a spell</h3><p>If they cast within 30" of your Wizard, you can roll 2D6. You must beat their casting roll. You get one try at each spell.</p>${(()=>{const l=(G().unbs||{})[tk()]||[],n=lvl("WIZARD")-l.length;return btn("unb",n>0?`Roll 2D6 (${n} left)`:"No tries left","sm",n>0?"":"disabled")+l.map((q,i)=>`<p><b>Try ${i+1}:</b> you rolled ${q[0]} and ${q[1]}, total <b>${q[0]+q[1]}</b>.</p>`).join("")+(l.length?`<p class="soft">If your total beats their casting roll, the spell is stopped.</p>`:"")})()}</div>`:"";
 function erupt(){const g=G(),l=onF().filter(x=>x.cb&&UD[x.id].w.some(w=>!w.r));if(!season()||!g.rage||!l.length)return"";return`<div class="c"><h3 style="margin-top:0">Eruption of Fury</h3>${g.used[tk()+"|erupt"]?"<p>Used this turn.</p>":`<p>You have ${g.rage} rage dice. One unit in combat can spend up to 3 of them for extra attacks.</p><div class="row">${l.map(x=>btn(`atk:${x.k}:m:1`,esc(nm(x)),"sm")).join("")}</div>`}</div>`}
 const onF=()=>G().u.filter(x=>!dead(x)&&x.st!=="res");
 const gone=()=>{const d=G().u.filter(dead),c=cur(),can=sh()&&c.w==="y"&&c.p==="M"&&!G().used[tk()+"|rein"]?d.filter(x=>has(UD[x.id],"REINFORCEMENTS")&&!x.rp):[];if(can.length)return`<div class="c"><h3 style="margin-top:0">Call for Reinforcements</h3><p>Once a turn, bring back one of these at full strength. Set it up in your territory within 6" of a board edge, not in combat. Each can come back once.</p><div class="row">${can.map(x=>btn("rein:"+x.k,esc(nm(x)),"sm go")).join("")}</div></div>`+goneL(d);return goneL(d)};
@@ -756,16 +763,17 @@ const goneL=d=>{return d.length?`<details class="c"><summary>Destroyed (${d.leng
 const moveSay=(x,a)=>{const mv=UD[x.id].mv,rnd=/D/.test(mv),b=rnd?a.mr:+mv;if(!a.m||a.m==="s"||a.m==="d")return"";
  if(rnd&&!a.mr)return`<div class="row" style="margin-top:6px">${btn("mroll:"+x.k,`Roll its Move (${spell(mv)})`,"sm")}</div>`;
  if(a.m==="n")return`<p>Move up to <b>${b}"</b>. Stay more than 3" from every enemy.</p>`;
- if(a.m==="r")return`<p>Rolled ${a.run}, so move up to <b>${b+a.run}"</b>. It can't shoot or charge this turn.</p>`;
+ if(a.m==="r"&&!a.run)return`<div class="row" style="margin-top:6px">${btn("mrun:"+x.k,"Roll its run","sm go")}${sh()?"":btn("mdbl:"+x.k,"At the Double: 6\", 1 CP","sm",G().used["C"+pk()+"At the Double"]||G().cp[0]<1?"disabled":"")}</div>`;
+ if(a.m==="r")return`<p>${a.dbl?"At the Double adds 6\"":"Rolled "+a.run}, so move up to <b>${b+a.run}"</b>. It can't shoot or charge this turn.</p>`;
  const free=!sh()&&G().fac==="skv"&&(has(UD[x.id],"INFANTRY")||has(UD[x.id],"CAVALRY"));
  return`<p>Move up to <b>${b}"</b> and end more than 3" from every enemy. It can't shoot or charge this turn.</p>${free?"<p>Skaven rule: no damage for retreating.</p>":a.rd?`<p>It took ${a.rd} damage retreating.</p>`:btn("ret:"+x.k,"Roll and record its D3 damage","sm")}`};
 const togo=(l,f)=>{const n=l.filter(x=>!f(x)).length;return`<p class="soft">${n?`${n} of ${l.length} still to go. Pick them in any order.`:"All done. Tap Next when you're ready."}</p>`};
 function units(w,p){let cnt="";const g=G(),A=x=>g.act[tk()+x.k]||{};let l=onF(),t=duo()?"Units":"Your units",f=()=>"",note="";
- if(w==="y"&&p==="M"){f=x=>{const m=A(x).m,b=(c,n)=>btn(`mv:${x.k}:${c}`,n,"sm",`aria-pressed="${m===c}"`);return`<div class="row eq">${x.cb||m==="t"?b("s","Stay")+b("t","Retreat"):b("s","Stay")+b("n","Move")+b("r","Run")}</div>${moveSay(x,A(x))}`};
+ if(w==="y"&&p==="M"){f=x=>{const m=A(x).m,lk=A(x).run||A(x).rd,b=(c,n)=>btn(`mv:${x.k}:${c}`,n,"sm",`aria-pressed="${m===c}" ${lk&&m!==c?"disabled":""}`);return`<div class="row eq">${x.cb||m==="t"?b("s","Stay")+b("t","Retreat"):b("s","Stay")+b("n","Move")+b("r","Run")}</div>${moveSay(x,A(x))}`};
   const r=g.u.filter(x=>!dead(x)&&x.st==="res");if(r.length)note=`<div class="c"><h3 style="margin-top:0">In reserve</h3><p>Bring them on using the rule that put them in reserve. Any still off the table at the start of round 4 are destroyed.</p>${r.map(x=>unitRow(x,btn("arr:"+x.k,"Set up on the table","sm go"))).join("")}</div>`}
- if(w==="y"&&p==="S"){l=l.filter(x=>UD[x.id].w.some(q=>q.r&&(!x.cb||q.t.includes("sic")))&&!["r","t"].includes(A(x).m));t="Units that can shoot";cnt=togo(l,x=>A(x).s);f=x=>`<div class="row">${btn(`atk:${x.k}:r`,"Shoot","sm "+(A(x).s?"":"go"))}${btn(`ac:${x.k}:s`,A(x).s?"Done":"Skip","sm",`aria-pressed="${!!A(x).s}"`)}</div>`}
- if(w==="y"&&p==="C"){l=l.filter(x=>(!x.cb||A(x).c)&&(A(x).m!=="r"||UD[x.id].n==="Soul Grinder"||has(UD[x.id],"ESHIN"))&&A(x).m!=="t");t="Units that can charge";cnt=togo(l,x=>A(x).c||A(x).cx);f=x=>{const a=A(x);return a.c?`<p>Charged${a.cr?` with a ${a.cr}`:""}. It's now in combat.</p>${duo()?sel("ctg-"+x.k,[["","Pick the enemy it reached"],...on(1-P,()=>onF().map(q=>[q.k,nm(q)]))],a.ct||"","Which enemy unit?"):""}<div class="row">${btn(`ac:${x.k}:c`,"Undo charge","sm")}</div>`:a.cr?`<p>Rolled <b>${a.cr}"</b>. Can it end within ½" of an enemy?</p><div class="row">${btn(`ac:${x.k}:c`,"Yes, it charges","sm go")}${btn("cfail:"+x.k,a.cx?"Failed":"No, it stays put","sm",`aria-pressed="${!!a.cx}"`)}${btn("croll:"+x.k,"Re-roll","sm")}</div>`:`<div class="row">${btn("croll:"+x.k,"Charge: roll 2D6","sm go")}${btn("cfail:"+x.k,a.cx?"Not charging":"Don't charge","sm",`aria-pressed="${!!a.cx}"`)}</div>`}}
- if(p==="F"){l=l.filter(x=>x.cb||A(x).c);t="Units in combat";cnt=togo(l,x=>A(x).f);f=x=>`<div class="row">${btn(`atk:${x.k}:m`,"Fight","sm "+(A(x).f?"":"go"))}${duo()?"":btn("def:"+x.k,"Defend","sm")}${btn(`ac:${x.k}:f`,A(x).f?"Fought":"Skip","sm",`aria-pressed="${!!A(x).f}"`)}${btn("cb:"+x.k,"Leave combat","sm")}</div>`;
+ if(w==="y"&&p==="S"){l=l.filter(x=>UD[x.id].w.some(q=>q.r&&(!x.cb||q.t.includes("sic")))&&!["r","t"].includes(A(x).m));t="Units that can shoot";cnt=togo(l,x=>A(x).s);f=x=>`<div class="row">${A(x).sl?`<b>Shot this turn.</b>${btn(`atk:${x.k}:r`,"A rule lets it shoot again","sm")}`:(A(x).s?"":btn(`atk:${x.k}:r`,"Shoot","sm go"))+btn(`ac:${x.k}:s`,A(x).s?"Done":"Skip","sm",`aria-pressed="${!!A(x).s}"`)}</div>`}
+ if(w==="y"&&p==="C"){l=l.filter(x=>(!x.cb||A(x).c)&&(A(x).m!=="r"||UD[x.id].n==="Soul Grinder"||has(UD[x.id],"ESHIN"))&&A(x).m!=="t");t="Units that can charge";cnt=togo(l,x=>A(x).c||A(x).cx);f=x=>{const a=A(x);return a.c?`<p>Charged${a.cr?` with a ${a.cr}`:""}. It's now in combat.</p>${duo()?sel("ctg-"+x.k,[["","Pick the enemy it reached"],...on(1-P,()=>onF().map(q=>[q.k,nm(q)]))],a.ct||"","Which enemy unit?"):""}<div class="row">${btn(`ac:${x.k}:c`,"Undo charge","sm")}</div>`:a.cr?`<p>${a.rr?"Re-rolled":"Rolled"} <b>${a.cr}"</b>. Can it end within ½" of an enemy?</p><div class="row">${btn(`ac:${x.k}:c`,"Yes, it charges","sm go")}${btn("cfail:"+x.k,a.cx?"Failed":"No, it stays put","sm",`aria-pressed="${!!a.cx}"`)}</div>${a.rr?`<p class="soft s">Re-rolled once. That's the final result.</p>`:`<div class="row" style="margin-top:6px">${sh()?"":btn("crr:"+x.k+":cp","Forward to Victory: re-roll, 1 CP","sm",G().used["C"+pk()+"Forward to Victory"]||G().cp[0]<1?"disabled":"")}${btn("crr:"+x.k+":rule","Another rule allows a re-roll","sm")}</div>`}`:`<div class="row">${btn("croll:"+x.k,"Charge: roll 2D6","sm go")}${btn(`ac:${x.k}:c`,"Real dice: it charged","sm")}${btn("cfail:"+x.k,a.cx?"Not charging":"Don't charge","sm",`aria-pressed="${!!a.cx}"`)}</div>`}}
+ if(p==="F"){l=l.filter(x=>x.cb||A(x).c);t="Units in combat";cnt=togo(l,x=>A(x).f);f=x=>`<div class="row">${A(x).fl?btn(`atk:${x.k}:m`,"A rule lets it fight again","sm"):A(x).f?"":btn(`atk:${x.k}:m`,"Fight","sm go")}${duo()?"":btn("def:"+x.k,"Defend","sm")}${A(x).fl?"<b>Fought.</b>":btn(`ac:${x.k}:f`,A(x).f?"Fought":"Skip","sm",`aria-pressed="${!!A(x).f}"`)}${btn("cb:"+x.k,"Leave combat","sm")}</div>`;
   const o=onF().filter(x=>!l.includes(x));if(o.length)note=`<details class="c"><summary>Add a unit to combat (${o.length})</summary><div class="row">${o.map(x=>btn("cb:"+x.k,esc(nm(x)),"sm")).join("")}</div></details>`}
  if(w==="y"&&p==="M")cnt=togo(l,x=>A(x).m);
  if(w==="t"&&p==="S"){const cf=g.used["C"+pk()+"Covering Fire"];f=x=>`<div class="row">${duo()?"":btn("def:"+x.k,"Defend","sm go")}${cf&&!x.cb&&UD[x.id].w.some(q=>q.r)?btn(`atk:${x.k}:r:0:1`,A(x).s?"Covering Fire done":"Covering Fire","sm",A(x).s?"disabled":""):""}</div>`}
@@ -777,8 +785,8 @@ const lores=f=>[...(FACS[f].manif.length?[[OWNLORE[f],FACS[f].manif]]:[]),...UNI
 const casters=()=>onF().filter(x=>UD[x.id].kw.some(k=>/^(WIZARD|PRIEST)/.test(k))||UD[x.id].ab.some(a=>/is a Wizard/.test(a.t)));
 function magic(){const f=F(),c=casters();if(!c.length)return"";
  const wiz=c.some(x=>has(UD[x.id],"WIZARD")||UD[x.id].ab.some(a=>/is a Wizard/.test(a.t))),pr=c.some(x=>has(UD[x.id],"PRIEST"));
- const rows=(l,k)=>l.map((s,i)=>{const r=ui.cast&&ui.cast.id===k+i?ui.cast:null;return`<div class="ab"><div class="row" style="flex-wrap:nowrap"><div style="flex:1"><b>${esc(s[0])}</b> <span class="soft s">needs ${s[1]}+</span></div>${btn(`cast:${k}${i}:${s[1]}`,k==="p"?"Roll D6":"Roll 2D6","sm")}</div>${esc(s[2])}${r?`<br><b style="color:var(--${r.ok?"acc":"hurt"})">${r.msg}</b>`:""}</div>`}).join("");
- return`<details class="c" ${ui.magic?"open":""} data-d="magic"><summary>Spells and prayers</summary><p class="soft s">${c.map(x=>esc(nm(x))+(UD[x.id].kw.find(k=>/^(WIZARD|PRIEST)/.test(k))?" "+UD[x.id].kw.find(k=>/^(WIZARD|PRIEST)/.test(k)).replace(/.*\(/,"("):" (1)")).join(", ")}. Each can also use the spells on its own card.</p>
+ const rows=(l,k)=>l.map((s,i)=>{const c=castUI(k==="m"?`m${G().ml||0}_${i}`:k+i,s[1],k==="p");return`<div class="ab"><div class="row" style="flex-wrap:nowrap"><div style="flex:1"><b>${esc(s[0])}</b> <span class="soft s">needs ${s[1]}+</span></div>${c.b}</div>${esc(s[2])}${c.m}</div>`}).join("");
+ return`<details class="c" ${ui.magic?"open":""} data-d="magic"><summary>Spells and prayers</summary><p class="soft s">${c.map(x=>esc(nm(x))+(UD[x.id].kw.find(k=>/^(WIZARD|PRIEST)/.test(k))?" "+UD[x.id].kw.find(k=>/^(WIZARD|PRIEST)/.test(k)).replace(/.*\(/,"("):" (1)")).join(", ")}. Each can also use the spells on its own card. ${wiz?`You have <b>${castUI("s0",0).left}</b> spells left this turn.`:""} ${pr?`You have <b>${castUI("p0",0,1).left}</b> prayers left.`:""} Each roll counts, so there are no second goes.</p>
  ${wiz?`<h3>Spells</h3>${rows(f.spells,"s")}${f.sn?`<p class="soft s">${f.sn}</p>`:""}<h3>Summoning</h3>${sel("ml",lores(G().fac).map((q,i)=>[i,q[0]]),G().ml||0,"Your army picks one list")}${rows(lores(G().fac)[G().ml||0][1],"m")}`:""}${pr&&f.prayers.length?`<h3>Prayers</h3><div class="ln"><div>Ritual points saved</div><div class="row">${btn("n:rp:-1","-","sm")}<b>${G().rp}</b>${btn("n:rp:1","+","sm")}</div></div>${rows(f.prayers,"p")}`:""}</details>`}
 const cnt=(k,n,max,hint)=>`<div class="ln"><div><b>${n}</b>${hint?`<br><span class="soft s">${hint}</span>`:""}</div><div class="row" style="flex-wrap:nowrap">${btn(`n:${k}:-1`,"-","sm",`aria-label="${n} down"`)}<b style="min-width:22px;text-align:center">${G()[k]}</b>${btn(`n:${k}:1`,"+","sm",`aria-label="${n} up"`)}</div></div>`;
 function special(p,w){const g=G();let h="";if(g.sh)return SPEAR[g.sp].rd?`<div class="c">${cnt("rd","Discipline points",9,"2 each round. Unspent ones are lost.")}</div>`:"";
@@ -786,7 +794,7 @@ function special(p,w){const g=G();let h="";if(g.sh)return SPEAR[g.sp].rd?`<div c
  if(G().fac==="std"&&g.eye&&"HFE".includes(p))h+=cnt("da","Dark Apotheosis points",99,g.da>=8?"Ready! Use Dark Apotheosis in any hero phase.":"You need 8 for Dark Apotheosis.");
  if(g.fac==="obr")h+=cnt("rd","Discipline points",99,"Refilled at the start of each round.");
  if(g.fac==="ser")h+=cnt("ast","Asterisms",9,"You start with 1. Gain more by meeting your goals.");
- if(season()&&"HE".includes(p))h+=cnt("fury","Fury level",7,duo()?"Add 1 for each natural 6 the other player rolls in an Eruption of Fury.":"The app changes this for you. Add 1 for each natural 6 your opponent rolls in their own Eruption of Fury.")+cnt("rage","Rage dice",99,"Refilled at the start of each round.");
+ if(season()&&"RHE".includes(p))h+=cnt("fury","Fury level",7,duo()?"Worked out for you.":"Worked out for you, except one thing: add 1 for each natural 6 your opponent rolls in their Eruption of Fury.")+cnt("rage","Rage dice",99,"Set to your fury level at the start of each round. Unspent dice are lost.")+`<details><summary>How fury and rage work</summary><p><b>Fury</b> is how angry your army is. The attacker starts on 1 and the defender on 2.</p><ul><li><b>Goes up:</b> 2 when you pick that bonus at a Place of Power, and 1 for each natural 6 in the enemy's Eruption of Fury.</li><li><b>Goes down:</b> 1 for each rage die you spend to shrug off damage.</li></ul><p><b>Rage dice</b> are what you spend. Use them to cancel damage when you're hit, or for extra attacks at the end of a turn. The app offers both at the right moment.</p></details>`;
  return h?`<div class="c">${h}</div>`:""}
 function pledge(){const g=G(),k="B?"+cur().r+"pledge",f=onF().filter(x=>!x.pl&&!has(UD[x.id],"UNIQUE")&&!UD[x.id].kw.some(q=>/^PLEDGED/.test(q)));if(G().fac!=="std"||!f.length)return"";
  return`<div class="c"><h3 style="margin-top:0">Pledge to Chaos</h3>${g.used[k]?`<p>Done for this turn: ${esc(g.used[k])}.</p>`:`<p>Once per turn, give a unit a god's mark for the rest of the battle.</p>${sel("plu",[["","Pick a unit"],...f.map(x=>[x.k,nm(x)])],ui.plu||"","Unit")}<div class="row">${Object.keys(PLEDGE).map(q=>btn("pl:"+q,q,"sm",ui.plu?"":"disabled")).join("")}</div><ul class="s">${Object.entries(PLEDGE).map(q=>`<li><b>${q[0]}:</b> ${q[1]}</li>`).join("")}</ul>`}</div>`}
@@ -905,7 +913,7 @@ function calcOne(w,n,c){const at=avg(w.a)*n+(c.xa?n:0),t=w.t,mod=c.hm;
  let d=nh*pw*un*D;d+=t.includes("critM")?cr*D:t.includes("critW")?cr*un*D:t.includes("crit2")?cr*2*pw*un*D:cr*pw*un*D;
  return at*d*(1-(c.wd?pr(+c.wd):0))}
 function tools(){const r=ui.roll,k=Object.assign({u:F()?F().units[0].id:"",sv:4,wd:0,hp:1,tk:"",hm:0,wm:0,ch:false,dm:false,mode:"m",n:{}},ui.calc);ui.calc=k;
- let h=`<div class="c"><h2>Dice roller</h2><div class="row eq">${sel("dn",Array.from({length:60},(_,i)=>i+1),ui.dn||10,"How many dice")}${sel("dt",[2,3,4,5,6].map(x=>[x,x+"+"]),ui.dt||4,"Success on")}</div><div class="row eq">${btn("roll","Roll","go")}${btn("again","Roll successes again","",r&&r.some(x=>x>=(ui.rt||4))?"":"disabled")}</div>${r?`<div class="dice">${r.map(x=>`<i class="${x>=ui.rt?"":"no"}">${x}</i>`).join("")}</div><p><span class="big">${r.filter(x=>x>=ui.rt).length}</span> successes. ${r.filter(x=>x===6).length} rolled a 6</p>`:""}</div>`;
+ let h=`<div class="c"><h2>Dice roller</h2><div class="row eq">${sel("dn",Array.from({length:60},(_,i)=>i+1),ui.dn||10,"How many dice")}${sel("dt",[2,3,4,5,6].map(x=>[x,x+"+"]),ui.dt||4,"Success on")}</div><div class="row eq">${btn("roll","Roll","go")}${btn("again","Roll successes again","",r&&r.some(x=>x>=(ui.rt||4))?"":"disabled")}</div>${r?`<div class="dice">${r.map(x=>`<i class="${x>=ui.rt?"":"no"}">${x}</i>`).join("")}</div><p><span class="big">${r.filter(x=>x>=ui.rt).length}</span> successes. ${r.filter(x=>x===6).length} rolled a 6</p>`:""}${(ui.log||[]).length>1?`<details><summary>Last rolls</summary>${ui.log.map(q=>`<div class="ln"><div>${q[0]} ${q[0]===1?"die":"dice"}, needing ${q[1]}+</div><b>${q[2]} passed</b></div>`).join("")}</details>`:""}</div>`;
  if(S.fac){const u=UD[k.u]&&k.u.startsWith(S.fac)?UD[k.u]:F().units[0],ws=u.w.filter(w=>k.mode==="r"?w.r:!w.r);
   let tot=0;const rows=ws.map(w=>{const id=u.id+w.n,n=k.n[id]??u.sz,v=calcOne(w,n,k);tot+=v;return`<div class="ln"><div><b>${esc(w.n)}</b><br><span class="soft s">about ${v.toFixed(1)} damage</span></div><div class="row" style="flex-wrap:nowrap">${btn(`cn:${id}:-1`,"-","sm",'aria-label="Fewer models"')}<b style="min-width:22px;text-align:center">${n}</b>${btn(`cn:${id}:1`,"+","sm",'aria-label="More models"')}</div></div>`}).join("");
   h+=`<div class="c" id="maths"><h2>Attack maths</h2>${sel("cu",F().units.map(x=>[x.id,x.n]),u.id,"Your unit")}<div class="row eq">${btn("cm:m","Fighting","sm",`aria-pressed="${k.mode==="m"}"`)}${btn("cm:r","Shooting","sm",`aria-pressed="${k.mode==="r"}"`)}</div>
@@ -982,7 +990,7 @@ const A={
  start(){S.game=newGame();undo.length=0;open={};awake()},
  undo(){const u=undo.pop();if(u)S.game=JSON.parse(u)},
  next(){const g=G(),c=cur();if(c.p==="R"){const x=g.r[c.r];if(!x.cp){x.cp=1;g.cp=cpFor(g,c.r);if(g.sh&&g.deal)for(const i of g.duo?[0,1]:[0])on(i,()=>{const q=G(),me=q.r[c.r],sz=seized(q,c.r,"me")&&!(me.vp&&me.vp[1]-me.vp[0]>=5);if(sz&&c.r>1){toast(pname(i)+" took a double turn, so draws no cards.");return}while(q.hand.length<3&&q.deck.length){q.hand=[...q.hand,q.deck[0]];q.deck=q.deck.slice(1)}});
-  for(const i of S.game.duo?[0,1]:[0])on(i,()=>{const g=G();if(g.sh)g.rd=SPEAR[g.sp].rd||0;if(season())g.rage=g.fury;if(g.fac==="obr"&&!g.sh)g.rd=Math.max(0,...onF().map(q=>{const k=UD[q.id].kw.find(k=>/^RELENTLESS/.test(k));return k?q.id==="obr-katakros"&&q.d>=10?4:+k.match(/\d+/)[0]:0}));if(c.r===4){let n=0;g.u.forEach(q=>{if(q.st==="res"&&!dead(q)){q.d=maxHp(q);q.st="field";n++}});if(n)toast("Units still in reserve are destroyed.")}})}}g.pop=null;if(g.duo)g.o.pop=null;ui.unb="";g.at++;ui.cast=null;ui.plu="";const n=cur();if(n.p==="R"&&!g.r[n.r])g.r[n.r]={vp:[...g.vp]};if(g.sh&&n.p==="R"&&g.tw[n.r]==null)g.tw[n.r]=g.twd[n.r-1];ui.h0=ui.h1=false},
+  for(const i of S.game.duo?[0,1]:[0])on(i,()=>{const g=G();if(g.sh)g.rd=SPEAR[g.sp].rd||0;if(season())g.rage=g.fury;if(g.fac==="obr"&&!g.sh)g.rd=Math.max(0,...onF().map(q=>{const k=UD[q.id].kw.find(k=>/^RELENTLESS/.test(k));return k?q.id==="obr-katakros"&&q.d>=10?4:+k.match(/\d+/)[0]:0}));if(c.r===4){let n=0;g.u.forEach(q=>{if(q.st==="res"&&!dead(q)){q.d=maxHp(q);q.st="field";n++}});if(n)toast("Units still in reserve are destroyed.")}})}}g.pop=null;if(g.duo)g.o.pop=null;g.at++;ui.cast=null;ui.plu="";const n=cur();if(n.p==="R"&&!g.r[n.r])g.r[n.r]={vp:[...g.vp]};if(g.sh&&n.p==="R"&&g.tw[n.r]==null)g.tw[n.r]=g.twd[n.r-1];ui.h0=ui.h1=false},
  prev(){G().at=Math.max(0,G().at-1);ui.cast=null},
  first(w){const g=G(),r=cur().r,x=g.r[r]=g.r[r]||{vp:[...g.vp]};if(x.cp&&x.first!==w){if(Object.keys(g.act).some(k=>k[0]==r)||(g.duo&&Object.keys(g.o.act).some(k=>k[0]==r))||g.vlog[r+"y"]||g.vlog[r+"t"])return toast("This round has already started. Use Undo instead.");x.cp=0}x.first=w},
  open(k){open[k]=!open[k]},
@@ -993,9 +1001,12 @@ const A={
  res(k){const x=X(k);x.st=x.st==="res"?"field":"res";x.cb=0;if(cur().s)G().dep[k]=1},
  arr(k){X(k).st="field";act(k).m="d"},
  dep(k){const x=X(k);G().dep[k]=G().dep[k]&&x.st!=="res"?0:1;x.st="field"},
- mv(k,m){const a=act(k),x=X(k),was=a.m;a.m=a.m===m?"":m;if(was==="t"&&a.m!=="t")x.cb=1;if(a.m==="t")x.cb=0;if(a.m==="r"&&!a.run)a.run=d6()},
+ mrun(k){const a=act(k);if(!a.run)a.run=d6()},
+ mdbl(k){const a=act(k);if(!a.run){A.cmd("At the Double");a.run=6;a.dbl=1}},
+ mv(k,m){const a=act(k),x=X(k),was=a.m;if(a.run||a.rd)return;a.m=a.m===m?"":m;if(was==="t"&&a.m!=="t")x.cb=1;if(a.m==="t")x.cb=0;},
  ac(k,w){const a=act(k);a[w]=a[w]?0:1;if(w==="c")X(k).cb=a.c},
- croll(k){act(k).cr=d6()+d6();act(k).cx=0},
+ crr(k,how){const a=act(k);if(a.rr||!a.cr)return;if(how==="cp")A.cmd("Forward to Victory");a.rr=1;a.cr=d6()+d6();a.cx=0},
+ croll(k){if(act(k).cr)return;act(k).cr=d6()+d6();act(k).cx=0},
  use(...p){const k=p.join(":");G().used[k]=G().used[k]?0:1},
  cmd(n){const g=G(),c=CMD.find(x=>x.n===n);g.cp[0]-=c.cp;g.used["C"+pk()+n]=1},
  cp(i,n){const g=G();g.cp[i]=Math.max(0,g.cp[i]+ +n)},
@@ -1004,7 +1015,11 @@ const A={
  vp(n){const g=G(),c=cur(),k=c.r+c.w,i=c.w==="y"?0:1,v=Math.max(0,Math.min(20,(g.vlog[k]||0)+ +n));g.vp[i]+=v-(g.vlog[k]||0);g.vlog[k]=v},
  tac(j){const g=G(),c=cur(),y=c.w==="y",p=y?g.tp:g.otp;p[j]++;g.tdone[c.r+c.w+j]=p[j];g.vp[y?0:1]+=5},
  untac(j){const g=G(),c=cur(),y=c.w==="y",p=y?g.tp:g.otp;p[j]--;g.tdone[c.r+c.w+j]=0;g.vp[y?0:1]-=5},
- cast(id,v){ui.magic=1;const p=id[0]==="p",a=d6(),b=p?0:d6(),t=a+b,bad=p?a===1:a+b===2,ok=!bad&&t+(p?G().rp:0)>=+v;ui.cast={id,ok,msg:p?`Rolled ${a}${G().rp?" plus "+G().rp+" saved":""}. ${bad?"A 1 always fails.":ok?"Answered! Spend the saved points.":"Not enough. You can save the roll as ritual points."}`:`Rolled ${a} and ${b}, total ${t}. ${bad?"Miscast! The Wizard takes D3 mortal damage.":ok?"Cast, unless they unbind it.":"Not enough."}`}},
+ cast(id,v){ui.magic=1;const g=G(),p=id[0]==="p",l=castsNow();if(l.some(q=>q.id===id)&&!(g.fac==="obr"&&FREE.test(id)))return;
+  const a=d6(),b=p?0:d6(),t=a+b,bad=p?a===1:t===2,rp=g.rp,ok=!bad&&t+(p?rp:0)>=+v;let lose=0;
+  if(p){if(bad){lose=Math.min(rp,Math.ceil(d6()/2));g.rp=rp-lose}else g.rp=ok?0:rp+a}
+  const msg=p?`Rolled ${a}${rp?" plus "+rp+" saved":""}. ${bad?`A 1 always fails.${lose?` You lose ${lose} saved points.`:""}`:ok?`It works!${rp?" Your saved points are spent.":""}`:`Not enough, so ${a} is saved as ritual points.`}`:`Rolled ${a} and ${b}, total ${t}. ${bad?"Miscast! The Wizard takes D3 mortal damage and can't cast again this phase.":ok?"Cast, unless they unbind it.":"Not enough."}`;
+  g.casts={...(g.casts||{}),[tk()]:[...l,{id,ok,msg}]}},
  tag(t){toast(TAGN[t][1])},
  calc(k){const x=X(k),u=UD[x.id];S.tab="tools";ui.calc=Object.assign({},ui.calc,{u:u.id,mode:cur().p==="S"?"r":"m",ch:!!act(k).c,n:Object.fromEntries(u.w.map(w=>[u.id+w.n,alive(x)]))});setTimeout(()=>$("maths")?.scrollIntoView(),0)},
  finish(){const g=G(),t=g.tp[0]+g.tp[1]-g.otp[0]-g.otp[1],d=g.vp[0]-g.vp[1]||t;S.hist.unshift({r:g.duo?d>0?pname(0)+" won":d<0?pname(1)+" won":"Draw":d>0?"Win":d<0?"Loss":"Draw",f2:g.duo?g.o.fac:"",a:g.vp[0],b:g.vp[1],foe:g.foe,f:g.fac,sp:g.sh?SPEAR[g.sp].n:"",d:new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})});S.game=null;undo.length=0;try{wl?.release()}catch(e){}},
@@ -1017,8 +1032,9 @@ const A={
  gen(i){const l=L();l.regs.unshift(...l.regs.splice(+i,1))},
  sample(){const s=SAMPLE[S.fac],l=newList();l.form=s.form;l.tac=[...s.tac];l.regs=s.regs.map(r=>({u:r.map(i=>inst(S.fac+"-"+i.replace("*",""),i.endsWith("*")))}));S.lists[S.fac]=l;S.tab="army";toast("Sample army loaded. Change anything you like.")},
  uk(k){ui.uk=k},
- roll(){ui.rt=+(ui.dt||4);ui.roll=Array.from({length:+(ui.dn||10)},d6).sort((a,b)=>b-a)},
- again(){const n=ui.roll.filter(x=>x>=ui.rt).length;ui.rt=+(ui.dt||4);ui.roll=Array.from({length:n},d6).sort((a,b)=>b-a)},
+ rlog(){ui.log=[[ui.roll.length,ui.rt,ui.roll.filter(x=>x>=ui.rt).length],...(ui.log||[])].slice(0,8)},
+ roll(){ui.rt=+(ui.dt||4);ui.roll=Array.from({length:+(ui.dn||10)},d6).sort((a,b)=>b-a);A.rlog()},
+ again(){const n=ui.roll.filter(x=>x>=ui.rt).length;ui.rt=+(ui.dt||4);ui.roll=Array.from({length:n},d6).sort((a,b)=>b-a);A.rlog()},
  cm(m){ui.calc.mode=m},ct(k){const c=ui.calc;c[k]=k==="hm"||k==="wm"?(c[k]?0:1):!c[k]},
  cn(...p){const n=+p.pop(),id=p.join(":"),c=ui.calc;c.n[id]=Math.max(0,(c.n[id]??UD[c.u].sz)+n)},
  copy(){const t=JSON.stringify(S);const el=$("bk");const f=()=>{el.value=t;el.select();toast("Select all the text and copy it.")};try{navigator.clipboard.writeText(t).then(()=>toast("Backup copied"),f)}catch(e){f()}return 1},
@@ -1028,8 +1044,9 @@ const A={
 const pick=e=>{const s=e.closest("[data-side]");return s?+s.dataset.side:0};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const[n,...p]=b.dataset.a.split(":");
  if(n!=="quit")ui.sure="";
- P=pick(b);const snap=GA.has(n)&&S.game?JSON.stringify(S.game):null;const r=A[n](...p);P=0;
- if(snap&&JSON.stringify(S.game)!==snap){undo.push(snap);if(undo.length>40)undo.shift()}
+ P=pick(b);const snap=GA.has(n)&&S.game?JSON.stringify(S.game):null;rolled=false;const r=A[n](...p);P=0;
+ if(rolled&&snap&&n!=="start"){undo.length=0}
+ else if(snap&&JSON.stringify(S.game)!==snap){undo.push(snap);if(undo.length>40)undo.shift()}
  if(r!==1)render()});
 document.addEventListener("change",e=>{const c=e.target.dataset.c;if(!c)return;P=pick(e.target);const v=e.target.value,g=G();
  const m=c.match(/^(ht|art|ban|ltac|tac|otac)([01])$/);
@@ -1072,7 +1089,7 @@ function toSave(a){const w=live(a)[a.wi].w,c=a.c;c.sd=(c.wnd||0)+(c.auto||0);if(
 function step(a,v,s){const l=live(a),w=l[a.wi]&&l[a.wi].w,c=a.c;a.dice=null;
  if(a.st==="aim"){a.wi=0;a.sum=0;a.log=[];return startW(a)}
  if(a.st==="att"){c.att=v+c.bonus;a.st=c.att?"hit":"res";if(!c.att)doneW(a,0);return}
- if(a.st==="hit"){v=Math.min(v,c.att);s=Math.min(s||0,v);if(!v)return doneW(a,0);const t=a.er?[]:tagsOf(a,w);
+ if(a.st==="hit"){v=Math.min(v,c.att);s=Math.min(s||0,v);if(a.er){a.e6=s;if(duo()&&s)on(1-a.sd,()=>{const g=G(),b=g.fury;g.fury=Math.min(7,b+s);a.eu=g.fury-b})}if(!v)return doneW(a,0);const t=a.er?[]:tagsOf(a,w);
   if(t.includes("hitM")||w.t.includes("hitM")){c.mort=v;return toDmg(a)}
   c.mort=t.includes("critM")?s:0;c.auto=t.includes("critW")?s:0;c.wd=v-c.mort-c.auto+(t.includes("crit2")?s:0);if(c.wd)a.st="wnd";else{c.wnd=0;toSave(a)}return}
  if(a.st==="wnd"){c.wnd=Math.min(v,c.wd);return toSave(a)}
@@ -1093,10 +1110,11 @@ function dstep(a,v){a.dice=null;
  if(a.st==="wd")return dRage(a,Math.max(0,a.raw-v));
  if(a.st==="rg"){const g=G(),n=Math.min(v,g.rage);g.rage-=n;g.fury=Math.max(0,g.fury-n);if(!n)return dEnd(a);const r=rollN(n);a.rr=r;a.left=Math.max(0,a.left-r.filter(q=>q>2).length);return dEnd(a)}}
 /* one question */
-const ask=(t,sub,lab,six,can=1)=>{const a=G().atk;return`<p style="font-size:19px;font-weight:700">${t}</p>${sub?`<p class="soft">${sub}</p>`:""}${a.dice?`<div class="dice">${a.dice.map(d=>`<i class="${a.need&&(a.inv?d>=a.need:d<a.need)?"no":""}">${d}</i>`).join("")}</div>`:""}<label class="f"><span>${lab}</span><input id="fx" data-i="fx" type="number" inputmode="numeric" min="0" value="${ui.fx??""}"></label>${six?`<label class="f"><span>How many of those were natural 6s?</span><input id="fs" data-i="fs" type="number" inputmode="numeric" min="0" value="${ui.fs??""}"></label>`:""}<div class="row eq">${can?btn("froll","Roll for me"):""}${btn("fnext","Next","go")}</div>`};
+const prevB=a=>a.prev?`<div style="border-bottom:1px solid var(--line);margin-bottom:10px;padding-bottom:8px"><p class="soft" style="margin:0">${a.prev.t}</p>${a.prev.d?`<div class="dice" style="margin:6px 0 0">${a.prev.d.map(d=>`<i class="${(a.prev.inv?d>=a.prev.need:d<a.prev.need)?"no":""}">${d}</i>`).join("")}</div>`:""}</div>`:"";
+const ask=(t,sub,lab,six,can=1)=>{const a=G().atk;return`<p style="font-size:19px;font-weight:700">${t}</p>${sub?`<p class="soft">${sub}</p>`:""}<div class="row eq" style="margin-top:10px">${btn("froll","Roll for me","go")}</div><p class="soft s">You get one roll, and it moves on by itself.</p><h3>Or use real dice</h3><label class="f"><span>${lab}</span><input id="fx" data-i="fx" type="number" inputmode="numeric" min="0" value="${ui.fx??""}"></label>${six?`<label class="f"><span>How many of those were natural 6s?</span><input id="fs" data-i="fs" type="number" inputmode="numeric" min="0" value="${ui.fs??""}"></label>`:""}<div class="row eq">${btn("fnext","Next")}</div>`};
 const tog=(k,n)=>btn("ft:"+k,n,"sm",`aria-pressed="${!!G().atk[k]}"`);
 function flow(){const g=G(),a=g.atk,x=X(a.k),u=UD[x.id],c=a.c||{};
- const top=`<div class="row" style="flex-wrap:nowrap;margin-bottom:9px"><h2 style="flex:1">${a.t==="d"?"Defending with ":a.er?"Eruption of Fury: ":a.m==="r"?"Shooting with ":"Fighting with "}${esc(nm(x))}</h2>${btn("fquit",a.st==="end"?"Done":"Cancel","sm")}</div>`;
+ const top=`<div class="row" style="flex-wrap:nowrap;margin-bottom:9px"><h2 style="flex:1">${a.t==="d"?"Defending with ":a.er?"Eruption of Fury: ":a.m==="r"?"Shooting with ":"Fighting with "}${esc(nm(x))}</h2>${a.st==="end"?btn("fquit","Done","sm"):a.lock?"":btn("fquit","Cancel","sm")}</div>`;
  let b="";
  if(a.t==="d"){const cmd=g.used["C"+pk()+"All-out Defence"];
   if(a.st==="aim")b=`<p>Let your opponent roll to hit and to wound. Then ask them these questions.</p><label class="f"><span>How many attacks wounded?</span><input id="dw" data-i="dw" type="number" inputmode="numeric" min="0" value="${a.w??""}"></label><div class="row eq">${sel("fre",[0,1,2,3,4],a.re,"Rend")}${sel("fdg",["1","2","3","4","5","6","D3","D6","D3+1","D3+3"],a.dg,"Damage each")}</div><div class="row eq"><label class="f"><span>Mortal damage too</span><input id="dm" data-i="dm" type="number" inputmode="numeric" min="0" value="${a.mo||""}"></label>${sel("fwd",[[0,"None"],[4,"4+"],[5,"5+"],[6,"6+"]],a.wd,"Your ward")}</div><p class="soft s">Your ward is filled in from the card. Change it if another rule gives you one.</p>${g.fac==="obr"&&!g.sh&&g.rd>0?`<div class="row" style="margin-bottom:7px">${a.inv5?"<b>Inviolate Legions is on: 5+ ward.</b>":btn("finv","Inviolate Legions: 5+ ward, 1 point","sm")}</div>`:""}<div class="row" ${sh()?"hidden":""}>${a.aod?`<b>All-out Defence is on: +1 to your saves.</b>`:btn("faod","All-out Defence: +1 to saves, 1 CP","sm",cmd||g.cp[0]<1?"disabled":"")}</div><div class="row eq" style="margin-top:10px">${btn("fnext","Next","go")}</div>`;
@@ -1105,7 +1123,7 @@ function flow(){const g=G(),a=g.atk,x=X(a.k),u=UD[x.id],c=a.c||{};
   if(a.st==="wd")b=ask(`Roll ${a.raw} ${a.raw===1?"die":"dice"} for your ward. Each ${a.wd}+ cancels 1 damage.`,a.ns?"No save was possible against that much Rend.":"","How many did you cancel?");
   if(a.st==="rg")b=`<p style="font-size:19px;font-weight:700">${a.left} damage is about to land. Spend rage dice?</p><p>Each die that rolls 3+ cancels 1 damage. Each die you spend also lowers your fury by 1.</p><div class="row">${Array.from({length:Math.min(g.rage,7,a.left+2)+1},(_,i)=>btn("frage:"+i,i?i+(i===1?" die":" dice"):"None",i?"":"go")).join("")}</div><p class="soft s">You have ${g.rage} rage dice and fury ${g.fury}.</p>`;
   if(a.st==="end")b=`${a.rr?`<div class="dice">${a.rr.map(d=>`<i class="${d<3?"no":""}">${d}</i>`).join("")}</div>`:""}<p><span class="big">${a.left}</span> damage taken${a.lost?`, so remove ${a.lost} ${a.lost===1?"model":"models"}`:""}.</p><p>${dead(x)?"The unit is destroyed.":`${models(x)>1?alive(x)+" of "+models(x)+" models left":maxHp(x)-x.d+" of "+maxHp(x)+" health left"}. It's all recorded.`}</p>${btn("fquit","Back to the battle","go")}`;
-  return top+`<div class="c">${b}</div>`}
+  return top+`<div class="c">${prevB(a)}${b}</div>`}
  const l=live(a),w=l[a.wi]&&l[a.wi].w,tab=a.st!=="aim"&&a.st!=="end"&&w?`<p class="soft">${esc(w.n)}${l.length>1?`, weapon ${a.wi+1} of ${l.length}`:""}</p>`:"";
  if(a.st==="trg"){const tg=on(1-a.sd,()=>[G().rage,G().fury]);return top+`<div class="c"><p style="font-size:19px;font-weight:700">${esc(pname(1-a.sd))}: ${a.sum} damage is about to land. Spend rage dice?</p><p>Each die that rolls 3+ cancels 1 damage. Each die spent also lowers your fury by 1.</p><div class="row">${Array.from({length:Math.min(tg[0],7,a.sum+2)+1},(_,i)=>btn("trage:"+i,i?i+(i===1?" die":" dice"):"None",i?"":"go")).join("")}</div><p class="soft s">You have ${tg[0]} rage dice and fury ${tg[1]}.</p></div>`}
  if(a.st==="aim"&&duo()&&!a.tu){const l=foes(),near=a.m==="m"?l.filter(q=>q.cb):l,rest=a.m==="m"?l.filter(q=>!q.cb):[];const bt=q=>btn("ftu:"+q.k,`${esc(nm(q))}<br><span class="s" style="font-weight:500">${models(q)>1?alive(q)+" models":maxHp(q)-q.d+" health left"}, save ${plus(UD[q.id].sv)}</span>`);return top+`<div class="c">${a.m==="m"?"<p><b>First, pile in.</b> Move each model up to 3\" closer to the enemy.</p>":"<p>Pick an enemy you can see, within range.</p>"}<h3>Which unit are you attacking?</h3>${near.length?`<div class="tgt">${near.map(bt).join("")}</div>`:a.m==="m"?"<p>No enemy is marked as in combat yet. Pick from the list below.</p>":"<p>No enemy units are on the table.</p>"}${rest.length?`<details ${near.length?"":"open"}><summary>Other enemy units</summary><div class="tgt">${rest.map(bt).join("")}</div></details>`:""}</div>`}
@@ -1117,52 +1135,56 @@ function flow(){const g=G(),a=g.atk,x=X(a.k),u=UD[x.id],c=a.c||{};
   ${g.fac==="obr"&&!g.sh&&g.rd>0&&a.m==="m"?`<div class="row" style="margin-top:8px">${a.pit?"<b>Pitiless Assault is on: +1 to wound.</b>":btn("fpit","Pitiless Assault: +1 to wound, 1 point","sm")}</div>`:""}
   ${rem.length?`<div class="warn"><b>Remember:</b><ul style="margin:3px 0">${rem.map(q=>`<li>${esc(q.n)}: ${esc(q.t)}</li>`).join("")}</ul></div>`:""}${x.pl==="Khorne"&&a.m==="m"&&!a.er?"<p>Khorne's +1 Attacks is added for you.</p>":""}<div class="row eq" style="margin-top:10px">${btn("fnext","Start rolling","go",l.length?"":"disabled")}</div>`}
  if(w&&a.st==="att"){const n=a.n[l[a.wi].i];b=ask(`Roll ${spell(w.a)} for ${n===1?"your model":`each of your ${n} models`} to see how many attacks you get.`,`Add it all up.${c.bonus?` I'll add ${c.bonus} extra for you.`:""}`,"Total rolled")}
- if(w&&a.st==="hit"){const t=tagsOf(a,w).find(q=>/^crit/.test(q));b=ask(`Roll ${c.att} ${c.att===1?"die":"dice"} to hit. You need ${hitNeed(a,w)}+.`,a.er?"Each natural 6 also deals D3 mortal damage to every enemy in combat with this unit. Each natural 1 deals D3 damage to your own unit, with no ward. Critical hits don't count.":t?`${TAGN[t][0]}: ${TAGN[t][1]}`:"","How many hit?",t&&!a.er)}
+ if(w&&a.st==="hit"){const t=tagsOf(a,w).find(q=>/^crit/.test(q));b=ask(`Roll ${c.att} ${c.att===1?"die":"dice"} to hit. You need ${hitNeed(a,w)}+.`,a.er?"Each natural 6 also deals D3 mortal damage to every enemy in combat with this unit. Each natural 1 deals D3 damage to your own unit, with no ward. Critical hits don't count.":t?`${TAGN[t][0]}: ${TAGN[t][1]}`:"","How many hit?",t||a.er)}
  if(w&&a.st==="wnd")b=ask(`Roll ${c.wd} ${c.wd===1?"die":"dice"} to wound. You need ${wndNeed(a,w)}+.`,[c.mort?`Your ${c.mort} natural 6s skip this and deal mortal damage.`:"",c.auto?`Your ${c.auto} natural 6s wound automatically.`:""].join(" "),"How many wounded?");
  if(w&&a.st==="sv"){const r=rendOf(a,w);b=ask(`Your opponent rolls ${c.sd} ${c.sd===1?"die":"dice"} to save. They need ${savNeed(a,w)}+.`,r?`Your Rend ${r} makes their ${a.sv}+ save harder.`:"No Rend, so they use their normal save.","How many failed?")}
  if(w&&a.st==="dm")b=ask(`Roll a ${w.d.replace(/\+\d/,"")} for each of the ${c.inst} attacks that got through${c.b?", adding 1 to each because you charged":""}.`,"Add them all together.","Total damage");
  if(w&&a.st==="wd")b=ask(`They roll ${c.raw} ${c.raw===1?"die":"dice"} for their ward. Each ${a.wd}+ cancels 1 damage.`,"","How many did they cancel?");
  if(w&&a.st==="res")b=`<p><span class="big">${c.tot}</span> damage from ${esc(w.n)}.</p>${c.ns&&c.tot?"<p>Your Rend was too much for them to save at all.</p>":""}<div class="row eq">${btn("fnext",a.wi+1<l.length?"Next weapon":"See the total","go")}</div>`;
- if(a.st==="end"&&a.tu){const T=X(a.tu);b=`${a.rr?`<div class="dice">${a.rr.map(d=>`<i class="${d<3?"no":""}">${d}</i>`).join("")}</div>`:""}<p>${esc(nm(T))} takes <span class="big">${a.left}</span> damage${a.lost?`, so remove ${a.lost} ${a.lost===1?"model":"models"}`:""}.</p><p>${dead(T)?"The unit is destroyed.":`${models(T)>1?alive(T)+" of "+models(T)+" models left":maxHp(T)-T.d+" of "+maxHp(T)+" health left"}.`} It's all recorded.</p>${a.er?"<p>Now apply any natural 6s and 1s from the hit roll.</p>":""}${btn("fquit","Back to the battle","go")}`}
+ if(a.st==="end"&&a.tu){const T=X(a.tu);b=`${a.rr?`<div class="dice">${a.rr.map(d=>`<i class="${d<3?"no":""}">${d}</i>`).join("")}</div>`:""}<p>${esc(nm(T))} takes <span class="big">${a.left}</span> damage${a.lost?`, so remove ${a.lost} ${a.lost===1?"model":"models"}`:""}.</p><p>${dead(T)?"The unit is destroyed.":`${models(T)>1?alive(T)+" of "+models(T)+" models left":maxHp(T)-T.d+" of "+maxHp(T)+" health left"}.`} It's all recorded.</p>${a.er?"<p>For each natural 6, every enemy in combat with this unit takes D3 mortal damage. For each natural 1, this unit takes D3 damage with no ward. Tap a unit to record it.</p>":""}${btn("fquit","Back to the battle","go")}`}
  else if(a.st==="end")b=`<p>Tell your opponent the unit takes <span class="big">${a.sum}</span> damage.</p>${a.log.length>1?`<ul>${a.log.map(q=>`<li>${esc(q[0])}: ${q[1]}</li>`).join("")}</ul>`:""}<p class="soft">They remove a model each time the damage reaches that model's Health.</p>${btn("fquit","Back to the battle","go")}`;
  if(duo())b=b.replace(/Your opponent rolls/g,esc(pname(1-a.sd))+" rolls").replace(/>They roll /g,">"+esc(pname(1-a.sd))+" rolls ");
- return top+`<div class="c">${tab}${b}</div>`}
+ if(a.er&&a.st==="end"&&a.e6!=null)b+=`<p class="soft">In the hit roll: ${a.e6} natural ${a.e6===1?"6":"6s"}${a.e1!=null?` and ${a.e1} natural ${a.e1===1?"1":"1s"}`:""}.${a.eu?` ${esc(pname(1-a.sd))}'s fury went up by ${a.eu}.`:""}</p>`;
+ return top+`<div class="c">${tab}${prevB(a)}${b}</div>`}
 Object.assign(A,{
  ftu(k){const g=G(),a=g.atk;if(!k){a.tu="";return}const T=X(k),u=UD[T.id];a.tu=k;a.sv=u.sv;a.wd=wardOf(T);a.tk="";a.tch=act(k).c?1:0},
  ftaod(){const a=G().atk;on(1-a.sd,()=>A.cmd("All-out Defence"));a.aod=1},
  finv(){const a=G().atk;if(a.t==="d")G().rd--;else on(1-a.sd,()=>{G().rd--});a.wd=a.wd&&+a.wd<5?a.wd:5;a.inv5=1},
  fpit(){G().rd--;G().atk.pit=1},
- trage(n){const a=S.game.atk;a.rr=null;on(1-a.sd,()=>{const g=G();n=Math.min(+n,g.rage);g.rage-=n;g.fury=Math.max(0,g.fury-n);if(n){a.rr=rollN(n);a.left=Math.max(0,a.sum-a.rr.filter(q=>q>2).length)}});aHurt(a)},
+ trage(n){const a=S.game.atk;if(a.st!=="trg")return;a.prev=null;a.lock=1;a.rr=null;on(1-a.sd,()=>{const g=G();n=Math.min(+n,g.rage);g.rage-=n;g.fury=Math.max(0,g.fury-n);if(n){a.rr=rollN(n);a.left=Math.max(0,a.sum-a.rr.filter(q=>q>2).length)}});aHurt(a)},
  atk(k,m,er,cf){const x=X(k),g=G(),u=UD[x.id],t=g.tg||{sv:4,wd:0,tk:""};ui.fx=ui.fs=undefined;const nW=u.w.filter(w=>m==="r"?w.r:!w.r).length;
   er=+er||0;g.atk={t:"a",sd:P,tu:"",cf:+cf||0,k,m,st:"aim",n:Object.fromEntries(u.w.map((w,i)=>[i,/champion/.test(w.n)?1:/1 in 3/.test(w.n)?Math.floor(alive(x)/3):u.w.some(q=>/1 in 3/.test(q.n))&&!w.r?alive(x)-Math.floor(alive(x)/3):/Stormfiends/.test(u.n)?/\(2 models\)/.test(w.n)?2:1:/\(1 model\)/.test(w.n)?1:alive(x)])),wi:0,sum:0,log:[],c:{},sv:t.sv,wd:t.wd,tk:t.tk,ch:m==="m"&&act(k).c?1:0,er:er?1:0,ew:er?u.w.findIndex(w=>!w.r):-1}},
  def(k){ui.fx=undefined;G().atk={t:"d",k,st:"aim",re:0,dg:"1",wd:wardOf(X(k)),mo:0,c:{}}},
- fquit(){const g=G(),a=g.atk;if(a.t==="a"&&a.st==="end"&&!a.er)act(a.k)[a.m==="r"?"s":"f"]=1;g.atk=null},
+ fquit(){const g=G(),a=g.atk;if(a.t==="a"&&a.st==="end"&&!a.er){const q=act(a.k);q[a.m==="r"?"s":"f"]=1;q[a.m==="r"?"sl":"fl"]=1}g.atk=null},
  ft(k){const a=G().atk;a[k]=a[k]?0:1},
  fn(i,n){const a=G().atk;a.n[i]=Math.max(0,(a.n[i]??0)+ +n)},
  fer(n){G().atk.er=+n},
  faoa(){const g=G();A.cmd("All-out Attack");g.atk.aoa=1;act(g.atk.k).aoa=1},
  faod(){A.cmd("All-out Defence");G().atk.aod=1},
- frage(n){dstep(G().atk,+n)},
- fnext(){const g=G(),a=g.atk;if(a.st==="aim"||a.st==="res"){if(a.t==="a"&&a.st==="aim"){if(!a.tu)g.tg={sv:a.sv,wd:a.wd,tk:a.tk};if(a.er){g.rage-=a.er;g.used[tk()+"|erupt"]=1}}a.t==="d"?dstep(a):step(a);ui.fx=ui.fs=undefined;return}
-  if(ui.fx===undefined||ui.fx==="")return toast("Type a number, or tap Roll for me.");const v=Math.max(0,Math.floor(+ui.fx)||0);a.t==="d"?dstep(a,v):step(a,v,Math.max(0,Math.floor(+ui.fs)||0));ui.fx=ui.fs=undefined},
- froll(){const g=G(),a=g.atk,c=a.c;a.dice=null;a.need=0;a.inv=0;const go=(n,need,inv)=>{const r=rollN(n).sort((p,q)=>q-p);a.need=need;a.inv=inv?1:0;a.dice=r;ui.fx=r.filter(d=>inv?d<need:d>=need).length;ui.fs=r.filter(d=>d===6).length};
-  if(a.t==="d"){if(a.st==="sv")go(a.w,dNeed(a),1);if(a.st==="wd")go(a.raw,+a.wd);if(a.st==="dm"){let t=0;for(let i=0;i<a.fail;i++)t+=rollS(a.dg);ui.fx=t}return}
-  const q=live(a)[a.wi],w=q.w;if(a.st==="att"){let t=0;for(let i=0;i<a.n[q.i];i++)t+=rollS(w.a);ui.fx=t}
-  if(a.st==="hit")go(c.att,hitNeed(a,w));if(a.st==="wnd")go(c.wd,wndNeed(a,w));if(a.st==="sv")go(c.sd,savNeed(a,w),1);if(a.st==="wd")go(c.raw,+a.wd);
-  if(a.st==="dm"){let t=0;for(let i=0;i<c.inst;i++)t+=rollS(w.d)+c.b;ui.fx=t}},
- mroll(k){act(k).mr=rollS(UD[X(k).id].mv)},
- ret(k){const a=act(k),d=Math.ceil(d6()/2),x=X(k);a.rd=d;x.d=Math.min(maxHp(x),x.d+d)},
+ frage(n){const a=G().atk;if(a.st!=="rg")return;a.prev=null;a.lock=1;dstep(a,+n)},
+ fnext(){const g=G(),a=g.atk;const had=a.prev;a.prev=null;if(a.st==="aim"||a.st==="res"){if(a.t==="a"&&a.st==="aim"){if(!a.tu)g.tg={sv:a.sv,wd:a.wd,tk:a.tk};if(a.er){g.rage-=a.er;g.used[tk()+"|erupt"]=1}}a.t==="d"?dstep(a):step(a);ui.fx=ui.fs=undefined;return}
+  if(ui.fx===undefined||ui.fx===""){a.prev=had;return toast("Type a number, or tap Roll for me.")}const v=Math.max(0,Math.floor(+ui.fx)||0);a.t==="d"?dstep(a,v):step(a,v,Math.max(0,Math.floor(+ui.fs)||0));ui.fx=ui.fs=undefined},
+ froll(){const g=G(),a=g.atk,c=a.c,at=a.st,O=a.t==="d"||!duo()?"":esc(pname(1-a.sd));if(["aim","res","end","rg","trg"].includes(at))return;let v=0,six=0,pv=null;
+  const go=(n,need,inv,txt)=>{const r=rollN(n).sort((p,q)=>q-p);v=r.filter(d=>inv?d<need:d>=need).length;six=r.filter(d=>d===6).length;pv={d:r,need,inv:inv?1:0,t:txt(v,n)}},sum=(n,q,b,txt)=>{for(let i=0;i<n;i++)v+=rollS(q)+(b||0);pv={t:txt(v)}};
+  if(a.t==="d"){if(at==="sv")go(a.w,dNeed(a),1,(v,n)=>`You saved ${n-v} of ${n}. ${v} failed.`);if(at==="wd")go(a.raw,+a.wd,0,v=>`Your ward cancelled ${v} damage.`);if(at==="dm")sum(a.fail,a.dg,0,v=>`They rolled ${v} damage in total.`)}
+  else{const q=live(a)[a.wi],w=q.w;if(at==="att")sum(a.n[q.i],w.a,0,v=>`You rolled ${v} attacks.`);
+   if(at==="hit"){go(c.att,hitNeed(a,w),0,(v,n)=>`${v} of ${n} hit.`);if(a.er){a.e1=pv.d.filter(d=>d===1).length}}
+   if(at==="wnd")go(c.wd,wndNeed(a,w),0,(v,n)=>`${v} of ${n} wounded.`);if(at==="sv")go(c.sd,savNeed(a,w),1,(v,n)=>`${O||"They"} saved ${n-v} of ${n}. ${v} got through.`);if(at==="wd")go(c.raw,+a.wd,0,v=>`Wards cancelled ${v} damage.`);
+   if(at==="dm")sum(c.inst,w.d,c.b,v=>`You rolled ${v} damage in total.`)}
+  a.lock=1;a.t==="d"?dstep(a,v):step(a,v,six);a.prev=pv;ui.fx=ui.fs=undefined},
+ mroll(k){if(!act(k).mr)act(k).mr=rollS(UD[X(k).id].mv)},
+ ret(k){if(act(k).rd)return;const a=act(k),d=Math.ceil(d6()/2),x=X(k);a.rd=d;x.d=Math.min(maxHp(x),x.d+d)},
  cfail(k){act(k).cx=act(k).cx?0:1},
  plan(){G().plan=PLANS[Math.floor(Math.random()*12)].n},
  role(r){const g=G();g.role=r;g.fury=r==="a"?1:2;if(g.duo)g.o.fury=r==="a"?2:1},
  simple(v){G().simple=+v;G().rage=0;if(S.game.duo)S.game.o.rage=0},
  sc(i){const g=G(),c=cur(),k=c.r+c.w,j=c.w==="y"?0:1,p=plan(),l=g.bp[k]=g.bp[k]||[],n=+i,had=l.includes(n);g.bp[k]=had?l.filter(q=>q!==n):[...l,n];const d=(had?-1:1)*p.sc[n][1];g.vlog[k]=(g.vlog[k]||0)+d;g.vp[j]+=d},
- pop(){const g=G();g.pop={r:d6()};g.used[tk()+"|pop"]=1},
+ pop(){const g=G();if(g.used[tk()+"|pop"])return;g.pop={r:d6()};g.used[tk()+"|pop"]=1},
  popi(){const g=G();g.rage+=2;g.fury=Math.min(7,g.fury+2);g.pop.d="You gained 2 rage dice and 2 fury."},
  popm(){G().pop.d="+1 to that Hero's casting or chanting rolls this turn."},
  popu(){G().pop.d="That Hero can try to unbind or banish once this turn, as a Wizard (1)."},
- unb(){const a=d6(),b=d6();ui.unb=`You rolled ${a} and ${b}, total ${a+b}. If that beats their casting roll, the spell is stopped.`}});
-"ftu ftaod finv fpit trage rds atk def fquit ft fn fer faoa faod frage fnext mroll ret cfail plan role simple sc pop popi popm popu".split(" ").forEach(k=>GA.add(k));
+ unb(){const g=G(),l=(g.unbs||{})[tk()]||[];if(l.length>=lvl("WIZARD"))return;g.unbs={...(g.unbs||{}),[tk()]:[...l,[d6(),d6()]]}}});
+"mrun mdbl crr cast unb froll ftu ftaod finv fpit trage rds atk def fquit ft fn fer faoa faod frage fnext mroll ret cfail plan role simple sc pop popi popm popu".split(" ").forEach(k=>GA.add(k));
 
 /* offline copy: only where sw.js sits beside the page (the GitHub version) */
 if(window.RC_OFFLINE&&"serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(()=>{ui.off="Ready. This app now opens without the internet, and updates itself when you're back online.";if(S.tab==="tools")render()}).catch(()=>{});
