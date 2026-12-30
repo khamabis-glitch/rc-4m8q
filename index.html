@@ -741,11 +741,21 @@ const KEY="realm-companion-1";
 const newList=()=>({size:2000,regs:[],aux:[],form:0,ht:["",""],art:["",""],ban:["",""],up:["",""],tac:["",""],extra:0});
 let S={fac:"",tab:"play",lists:{},game:null,hist:[],next:1,duo:0,kind:"full",sp:["gf","bl"],own:{},d:["skv","std"]};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.lists)S=o}catch(e){}
-const FK4=Object.keys(FACS);const fill=o=>{o.lists=o.lists||{};FK4.forEach(f=>{if(!o.lists[f])o.lists[f]=newList();if(!o.lists[f].up)o.lists[f].up=["",""]});if(!Array.isArray(o.d)||!FACS[o.d[0]]||!FACS[o.d[1]])o.d=["skv","std"];if(!o.hist)o.hist=[];if(!o.own)o.own={};if(!o.kind)o.kind="full";if(!Array.isArray(o.sp)||!SPEAR[o.sp[0]]||!SPEAR[o.sp[1]])o.sp=["gf","bl"];return o};fill(S);
+const FK4=Object.keys(FACS);
+const svFix=o=>{if(!o.sv||typeof o.sv!=="object")o.sv={};if(!o.si)o.si={};if(!Array.isArray(o.dp))o.dp=["",""];FK4.forEach(f=>{let a=o.sv[f];if(!Array.isArray(a)||!a.length)a=o.sv[f]=[{id:"a1",n:FACS[f].n+" 1",l:null}];let i=a.findIndex(e=>e.id===o.si[f]);if(i<0)i=Math.max(0,a.findIndex(e=>!e.l));o.si[f]=a[i].id;a.forEach((e,k)=>{if(k===i)e.l=null;else{if(!e.l)e.l=newList();if(!e.l.up)e.l.up=["",""]}})})};
+const lsOf=(f,e)=>e.l||S.lists[f],
+ lsOpen=(f,id)=>{const a=S.sv[f],n=a.find(e=>e.id===id),o=a.find(e=>e.id===S.si[f]);if(!n||n===o)return;o.l=S.lists[f];S.lists[f]=n.l;n.l=null;S.si[f]=n.id},
+ lsName=(f,b)=>{const a=S.sv[f];let n=b,k=2;while(a.some(e=>e.n===n))n=b+" "+k++;return n},
+ lsNext=f=>{let k=S.sv[f].length+1;while(S.sv[f].some(e=>e.n===FACS[f].n+" "+k))k++;return FACS[f].n+" "+k},
+ lsAdd=(f,n,l)=>{const e={id:"l"+(S.next++),n,l};S.sv[f].push(e);lsOpen(f,e.id)},
+ lsN=l=>l.regs.reduce((a,q)=>a+q.u.length,0)+l.aux.length,
+ lsLab=(f,e)=>{const l=lsOf(f,e);return e.n+(lsN(l)?` (${total(l,FACS[f])} of ${l.size})`:" (empty)")},
+ dpId=i=>{const f=S.d[i];return S.sv[f].some(e=>e.id===S.dp[i])?S.dp[i]:S.si[f]},
+ dList=i=>{const f=S.d[i];return lsOf(f,S.sv[f].find(e=>e.id===dpId(i)))};const fill=o=>{o.lists=o.lists||{};FK4.forEach(f=>{if(!o.lists[f])o.lists[f]=newList();if(!o.lists[f].up)o.lists[f].up=["",""]});svFix(o);if(!Array.isArray(o.d)||!FACS[o.d[0]]||!FACS[o.d[1]])o.d=["skv","std"];if(!o.hist)o.hist=[];if(!o.own)o.own={};if(!o.kind)o.kind="full";if(!Array.isArray(o.sp)||!SPEAR[o.sp[0]]||!SPEAR[o.sp[1]])o.sp=["gf","bl"];return o};fill(S);
 if(S.game&&S.game.v!==2){const g=S.game;Object.assign(g,{v:2,simple:0,role:"",bp:{},atk:null,tg:null,pop:null,under:false,at:g.at>=3?g.at+1:g.at===1?3:g.at});if(!PLANS.some(p=>p.n===g.plan))g.plan=""}
 if(S.game){const g=S.game;g.rd=g.rd||0;g.ast=g.ast??1;g.me=g.me||"";g.up=g.up||["",""];g.fp=g.fp||0;if(g.o){g.o.up=g.o.up||["",""];g.o.fp=g.o.fp||0}}
 const undo=[];let open={},ui={add:null,q:"",uk:"",menu:false,sure:"",calc:{},roll:null,cast:null};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!save.no){save.no=1;setTimeout(()=>toast("This device won't let the app save. Copy a backup in Tools."),50)}}};
 const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* Two players share one game. P says whose side we are drawing or changing: 0 or 1.
    For side 1, G() is a mirror: "my" units, points and turns are player 2's. */
@@ -824,9 +834,9 @@ const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.ra
 function spGame(){const ids=S.duo?S.sp:[S.sp[0]],sides=ids.map((id,i)=>{const o=newSide(spList(id),SPEAR[id].fac);const hold=[...(SPEAR[id].hold||[])];o.u.forEach(x=>{const k=x.id.split("-")[2],j=hold.indexOf(k);if(j>=0){hold.splice(j,1);x.st="res"}if(i)x.k="v"+x.k.slice(1)});Object.assign(o,{sp:id,reg:0,enh:0,hand:[],deck:shuf(SPC.map((_,i)=>i)),under:false});return o});
  const g=sides[0];if(S.duo){g.o=Object.fromEntries([...SIDE].map(k=>[k,sides[1][k]]));g.duo=1}
  Object.assign(g,{sh:1,simple:1,realm:"Aqshy",tw:{},twd:shuf([0,1,2,3,4,5]),deal:S.duo?1:0});return g}
-function newGame(){if(S.kind==="sp")return spGame();const g=newSide(S.duo?S.lists[S.d[0]]:L(),S.duo?S.d[0]:S.fac);if(!S.duo)return g;
- const o=newSide(S.lists[S.d[1]],S.d[1]),q=k=>k?"v"+k.slice(1):k;o.u.forEach(x=>x.k=q(x.k));["ht","art","ban","up"].forEach(e=>o[e][1]=q(o[e][1]));
- g.o=Object.fromEntries([...SIDE].map(k=>[k,o[k]]));g.duo=1;g.otac=o.tac;const a=S.lists[S.d[0]].aux.length,b=S.lists[S.d[1]].aux.length;g.fewer=a<b?"me":a>b?"them":"";return g}
+function newGame(){if(S.kind==="sp")return spGame();const g=newSide(S.duo?dList(0):L(),S.duo?S.d[0]:S.fac);if(!S.duo)return g;
+ const o=newSide(dList(1),S.d[1]),q=k=>k?"v"+k.slice(1):k;o.u.forEach(x=>x.k=q(x.k));["ht","art","ban","up"].forEach(e=>o[e][1]=q(o[e][1]));
+ g.o=Object.fromEntries([...SIDE].map(k=>[k,o[k]]));g.duo=1;g.otac=o.tac;const a=dList(0).aux.length,b=dList(1).aux.length;g.fewer=a<b?"me":a>b?"them":"";return g}
 function newSide(l,fac){return{fac,at:0,u:allU(l).map(mk),size:l.size,form:l.form,ht:[...l.ht],art:[...l.art],ban:[...l.ban],up:[...(l.up||["",""])],fp:0,tac:[...l.tac],otac:["",""],plan:"",foe:"",fewer:"",r:{},cp:[4,4],vp:[0,0],vlog:{},tp:[0,0],otp:[0,0],tdone:{},used:{},act:{},fury:0,rage:0,gn:0,da:0,eye:"",rp:0,dep:{},v:2,simple:S.hist.length?0:1,role:"",bp:{},atk:null,tg:null,pop:null,ml:0,under:l.size-total(l,FACS[fac])>=50,rd:0,ast:1,me:"",duo:0}}
 const SET=[["ready","Before you start"],["plan","Pick your battleplan"],["table","Set up the table"],["cards","Battle tactics"],["deploy","Deploy your army"],["last","Before round 1"]];
 const NR=()=>S.game&&S.game.sh?4:5,setN=g=>g.sh?SET.filter(s=>s[0]!=="cards"):SET;
@@ -1007,15 +1017,22 @@ const lessonCard=()=>`<div class="c row" style="flex-wrap:nowrap"><div style="fl
 const kindRow=()=>`<div class="row eq" style="margin-bottom:10px">${btn("kind:full","Full battle","",`aria-pressed="${S.kind!=="sp"}"`)}${btn("kind:sp","Spearhead: small and quick","",`aria-pressed="${S.kind==="sp"}"`)}</div>`;
 function startSp(){return lessonCard()+modeRow()+(S.duo?`<div class="cols">${[0,1].map(i=>`<section class="side t-${SPEAR[S.sp[i]].fac}"><h2>Player ${i+1}</h2>${spSel(i,"Spearhead")}${spInfo(S.sp[i])}</section>`).join("")}</div>`:`<div class="c t-${SPEAR[S.sp[0]].fac}">${spSel(0,"Your Spearhead")}${spInfo(S.sp[0])}</div>`)+`<div class="row eq" style="margin:12px 0">${btn("start","Start the battle","go")}</div><p class="soft">Each Spearhead is one box of models with fixed rules, so there's no army to build. A game takes about an hour.</p>${history()}`}
 const modeRow=()=>kindRow()+`<div class="row eq" style="margin-bottom:10px">${btn("duo:0","Just me","",`aria-pressed="${!S.duo}"`)}${btn("duo:1","Two players, one screen","",`aria-pressed="${!!S.duo}"`)}</div>`;
-function startDuo(){const ok=S.d.every(f=>allU(S.lists[f]).length);
- return lessonCard()+modeRow()+`<div class="cols">${[0,1].map(i=>{const f=S.d[i],l=S.lists[f],n=allU(l).length;return`<section class="side t-${f}"><h2>Player ${i+1}</h2>${facSel("d"+i,f,"Army")}<p>${n?`${n} units, ${total(l,FACS[f])} of ${l.size} points.`:"No army built yet."}</p>${n?issues(l,FACS[f]).map(x=>`<div class="warn"><b>Check:</b> ${esc(x)}</div>`).join(""):""}<div class="row eq">${btn("ed:"+f,n?"Change army":"Build army")}${n?"":btn("samp:"+f,"Use a sample army","go")}</div></section>`}).join("")}</div>${S.d[0]===S.d[1]?`<p>Both players will use the same ${FACS[S.d[0]].n} list.</p>`:""}<div class="row eq" style="margin:12px 0">${btn("start","Start the battle","go",ok?"":"disabled")}</div><p class="soft">Put the screen where you can both reach it. A tablet on its side works best.</p>${history()}`}
+/* keep each player's choice when another list is opened */
+const pinD=f=>[0,1].forEach(i=>{if(S.d[i]===f)S.dp[i]=dpId(i)});
+const lsSel=(c,f,id,lab)=>S.sv[f].length>1?sel(c,S.sv[f].map(e=>[e.id,lsLab(f,e)]),id,lab):"";
+function lsCard(){const f=S.fac,a=S.sv[f],e=a.find(q=>q.id===S.si[f]);
+ return`<div class="c"><h3 style="margin-top:0">Saved ${esc(FACS[f].n)} lists (${a.length})</h3>${lsSel("ls",f,e.id,"Open list")}<label class="f"><span>List name (tap to rename)</span><input id="lname" data-i="lname" maxlength="40" autocomplete="off" value="${esc(e.n)}"></label><div class="row eq" style="margin-top:8px">${btn("lnew","New list","go")}${btn("lcopy","Copy this list")}${a.length>1||lsN(L())?btn("ldel",ui.sure==="ldel"?"Tap again to delete":"Delete list"):""}</div><p class="soft s">Changes save by themselves.</p></div>`}
+function lsAll(){const r=FK4.flatMap(f=>S.sv[f].filter(e=>lsN(lsOf(f,e))).map(e=>[f,e]));if(!r.length)return"";
+ return`<details class="c"><summary>All my saved armies (${r.length})</summary>${r.map(([f,e])=>{const l=lsOf(f,e);return`<div class="ln"><div><b>${esc(e.n)}</b><br><span class="soft s">${esc(FACS[f].n)}, ${total(l,FACS[f])} of ${l.size} points</span></div>${btn("lopen:"+f+":"+e.id,"Open","sm",`aria-label="Open ${esc(e.n)}"`)}</div>`}).join("")}</details>`}
+function startDuo(){const ok=[0,1].every(i=>allU(dList(i)).length);
+ return lessonCard()+modeRow()+`<div class="cols">${[0,1].map(i=>{const f=S.d[i],l=dList(i),n=allU(l).length;return`<section class="side t-${f}"><h2>Player ${i+1}</h2>${facSel("d"+i,f,"Army")}${lsSel("dl"+i,f,dpId(i),"Saved list")}<p>${n?`${n} units, ${total(l,FACS[f])} of ${l.size} points.`:"No army built yet."}</p>${n?issues(l,FACS[f]).map(x=>`<div class="warn"><b>Check:</b> ${esc(x)}</div>`).join(""):""}<div class="row eq">${btn("ed:"+f+":"+dpId(i),n?"Change army":"Build army")}${n?"":btn("samp:"+f+":"+dpId(i),"Use a sample army","go")}</div></section>`}).join("")}</div>${S.d[0]===S.d[1]&&dpId(0)===dpId(1)?`<p>Both players will use the same ${FACS[S.d[0]].n} list. Pick another saved list if you want different ones.</p>`:""}<div class="row eq" style="margin:12px 0">${btn("start","Start the battle","go",ok?"":"disabled")}</div><p class="soft">Put the screen where you can both reach it. A tablet on its side works best.</p>${history()}`}
 function play(){const g=G();
  if(ui.les!=null)return lesson();
  if(!g&&S.kind==="sp")return startSp();
  if(!g&&S.duo)return startDuo();
  if(!S.fac&&!g)return lessonCard()+modeRow()+pickFac();
  if(!g){const l=L(),is=issues(l),n=allU(l).length;
-  return lessonCard()+modeRow()+`<div class="c"><h2>${F().n}</h2><p>${n?`${n} units, ${total(l)} of ${l.size} points.`:"Your army is empty. Build it first, then come back to play."}</p>${n?is.map(x=>`<div class="warn"><b>Check:</b> ${esc(x)}</div>`).join(""):""}<div class="row eq" style="margin-top:10px">${n?btn("start","Start a battle","go"):btn("tab:army","Build my army","go")}</div><div class="row eq" style="margin-top:8px">${n?btn("tab:army","Change army"):btn("sample","Load a sample army")}</div>${facSel("sfac",S.fac,"Army")}</div>${history()}`}
+  return lessonCard()+modeRow()+`<div class="c"><h2>${F().n}</h2><p>${n?`${n} units, ${total(l)} of ${l.size} points.`:"Your army is empty. Build it first, then come back to play."}</p>${n?is.map(x=>`<div class="warn"><b>Check:</b> ${esc(x)}</div>`).join(""):""}<div class="row eq" style="margin-top:10px">${n?btn("start","Start a battle","go"):btn("tab:army","Build my army","go")}</div><div class="row eq" style="margin-top:8px">${n?btn("tab:army","Change army"):btn("sample","Load a sample army")}</div>${facSel("sfac",S.fac,"Army")}${lsSel("ls",S.fac,S.si[S.fac],"Saved list")}</div>${history()}`}
  if(g.atk)return on(g.atk.sd||0,()=>`<div data-side="${P}" class="${duo()?"side t-"+G().fac:""}">${flow()}</div>`);const c=cur(),q=queue(g);
  let h=`<div class="hud"><div class="me t-${g.fac}"><small>${esc(g.duo?pname(0):"You")}</small>${g.sh?"":`<span><small>CP</small><b>${g.cp[0]}</b></span>`}<span><small>Points</small><b>${g.vp[0]}</b></span></div><div class="${g.duo?"me t-"+g.o.fac:""}"><small>${esc(g.duo?pname(1):g.foe||"Foe")}</small>${g.sh?"":`<span><small>CP</small><b>${g.cp[1]}</b></span>`}<span><small>Points</small><b>${g.vp[1]}</b></span></div></div><div class="prog"><i style="width:${c.end?100:c.s?g.at*1.5:((c.r-1)*13+(g.at-setN(g).length-(c.r-1)*13))/(NR()*13)*92+8}%"></i></div>`;
  const head=(t,s)=>`<div style="margin:0 0 9px"><span class="soft">${s}</span><h2>${t}</h2></div>`;
@@ -1068,7 +1085,7 @@ function finish(){const g=G(),a=g.vp[0],b=g.vp[1],t=g.tp[0]+g.tp[1],o=g.otp[0]+g
  return`<div class="c"><h2>${r}, ${a} to ${b}</h2>${g.sh?"":`<p>You completed ${t} battle tactics. They completed ${o}.</p>`}${a===b&&t!==o?"<p>With points level, battle tactics decide it.</p>":""}${btn("finish","Save and finish","go")}</div>`}
 function history(){return S.hist.length?`<div class="c"><h3 style="margin-top:0">Past battles</h3>${S.hist.slice(0,12).map(h=>`<div class="ln"><div><b>${esc(h.r)}</b><br><span class="soft s">${esc(h.d)}, ${esc(FACS[h.f].n)}${h.f2&&FACS[h.f2]?" against "+FACS[h.f2].n:h.foe?" against "+esc(h.foe):""}</span></div><b>${+h.a} to ${+h.b}</b></div>`).join("")}</div>`:""}
 const ALLY=[["Order","cos dok fyr ido kha khz lum ser sce syl"],["Chaos","kho tze sla hel nur skv std"],["Death","fec nig obr sbg"],["Destruction","git irj kru ogr soh"]];
-const pickFac=()=>`<div style="margin:4px 0 14px"><h2 style="font-size:32px">Choose your army</h2><p>Each one keeps its own army list. Spearhead boxes and the practice battle are on the Play tab.</p></div>${ALLY.map(a=>`<h3>${a[0]}</h3><div class="pick">${a[1].split(" ").map(k=>`<button class="t-${k}" data-a="setfac:${k}"><b>${FACS[k].n}</b><span>${BLURB[k]}</span></button>`).join("")}</div>`).join("")}`;
+const pickFac=()=>lsAll()+`<div style="margin:4px 0 14px"><h2 style="font-size:32px">Choose your army</h2><p>Each one keeps its own army list. Spearhead boxes and the practice battle are on the Play tab.</p></div>${ALLY.map(a=>`<h3>${a[0]}</h3><div class="pick">${a[1].split(" ").map(k=>`<button class="t-${k}" data-a="setfac:${k}"><b>${FACS[k].n}</b><span>${BLURB[k]}</span></button>`).join("")}</div>`).join("")}`;
 
 /* ---------- ARMY TAB ---------- */
 function models_(){const f=FACS[S.fac],l=f.units.filter(u=>u.pts&&!COMP[u.id]&&!u.lg&&(!ui.q||u.n.toLowerCase().includes(ui.q.toLowerCase()))),n=f.units.filter(u=>S.own[u.id]).length;
@@ -1078,8 +1095,8 @@ function army(){if(!S.fac)return pickFac();if(ui.mine)return models_();const l=L
  if(ui.add!==null)return adder();
  const her=allU(l).filter(x=>has(UD[x.id],"HERO")&&!has(UD[x.id],"UNIQUE")),std=allU(l).filter(x=>has(UD[x.id],"STANDARD BEARER"));
  const enh=(k,n,a,who)=>{const v=l[k]||["",""],it=a.find(q=>q[0]===v[0]);return`<div class="ab">${sel(k+"0",[["","None"],...a.map(q=>[q[0],q[0]+(q[2]?` (${q[2]} points)`:"")+(q[3]?", this season":"")])],v[0],n)}${it?`<p class="s">${esc(it[1])}</p>${sel(k+"1",[["","Pick who has it"],...who.map(x=>[x.k,UD[x.id].n])],v[1],"Given to")}`:""}</div>`};
- return`<div class="c row" style="flex-wrap:nowrap"><div style="flex:1"><b>My models</b><br>Tick what you own and get a legal army built for you.</div>${btn("mine:1","Open","go")}</div><div class="c">${facSel("sfac",S.fac,"Army")}<p><span class="big" ${t>l.size?'style="color:var(--hurt)"':""}>${t}</span> of ${l.size} points</p><div class="row eq">${[1000,2000].map(n=>btn("size:"+n,n.toLocaleString("en-GB")+" points","sm",`aria-pressed="${l.size===n}"`)).join("")}</div>${is.map(x=>`<div class="warn"><b>Check:</b> ${esc(x)}</div>`).join("")}</div>
- ${G()?`<div class="warn">You have a battle in progress. Changes here apply to your next one.</div>`:""}
+ return`<div class="c row" style="flex-wrap:nowrap"><div style="flex:1"><b>My models</b><br>Tick what you own and get a legal army built for you.</div>${btn("mine:1","Open","go")}</div>${lsAll()}<div class="c">${facSel("sfac",S.fac,"Army")}<p><span class="big" ${t>l.size?'style="color:var(--hurt)"':""}>${t}</span> of ${l.size} points</p><div class="row eq">${[1000,2000].map(n=>btn("size:"+n,n.toLocaleString("en-GB")+" points","sm",`aria-pressed="${l.size===n}"`)).join("")}</div>${is.map(x=>`<div class="warn"><b>Check:</b> ${esc(x)}</div>`).join("")}</div>
+ ${lsCard()}${G()?`<div class="warn">You have a battle in progress. Changes here apply to your next one.</div>`:""}
  ${l.regs.map((r,i)=>`<div class="c"><h3 style="margin-top:0">${i?"Regiment "+(i+1):"General's regiment"}</h3>${r.u.map(x=>line(x)).join("")}<div class="row" style="margin-top:8px">${btn("add:"+i,"Add unit","sm")}${i?btn("gen:"+i,"Make general","sm"):""}</div></div>`).join("")}
  ${l.aux.length?`<div class="c"><h3 style="margin-top:0">Auxiliary units${auxTax(l.aux.length)?" (+"+auxTax(l.aux.length)+" points)":""}</h3>${l.aux.map(x=>line(x)).join("")}</div>`:""}
  <div class="row eq" style="margin-bottom:10px">${btn("add:hero","New regiment","go")}${btn("add:aux","Auxiliary unit")}</div>
@@ -1159,6 +1176,10 @@ function uInfo(k){const p=k.split("|");if(p[0]==="cast"){const f=F(),id=p[2];let
  const f=F(),all=[...f.traits.map(pab),...f.forms.filter(q=>q[1]).map(q=>pab(q[1])),...G().u.flatMap(x=>UD[x.id].ab)];return all.find(a=>a.n===p[2])||{n:p[2],t:""}}
 const chRoll=k=>{const x=X(k),a=act(k),d=[d6(),d6()];a.ce="";if(UD[x.id].ab.some(q=>q.n==="Harbingers of Death")){d.push(d6());a.ce="Harbingers of Death gave it a third die."}else if(UD[x.id].ab.some(q=>q.fr==="p"&&/^(He|She|It|They) rolls? one extra charge die/.test(q.t))){d.push(d6());a.ce="Its own rule gave it a third die."}else if(x.pl==="Slaanesh"){d.push(d6());d.sort((p,q)=>q-p).pop();a.ce="Slaanesh gave it a third die, and the lowest was dropped."}return d.reduce((p,q)=>p+q,0)};
 const A={
+ lnew(){const f=S.fac;pinD(f);const l=newList();l.size=L().size;lsAdd(f,lsNext(f),l);toast("New list started. Your others are saved.")},
+ lcopy(){const f=S.fac,e=S.sv[f].find(q=>q.id===S.si[f]);pinD(f);lsAdd(f,lsName(f,(e.n+" copy").slice(0,40)),JSON.parse(JSON.stringify(L())));toast("Copied. You're now changing the copy.")},
+ ldel(){if(ui.sure!=="ldel"){ui.sure="ldel";return}ui.sure="";const f=S.fac,a=S.sv[f],i=a.findIndex(q=>q.id===S.si[f]);if(a.length<2){S.lists[f]=newList();a[0].n=FACS[f].n+" 1"}else{lsOpen(f,a[i?i-1:1].id);a.splice(i,1)}toast("List deleted.")},
+ lopen(f,id){S.fac=f;pinD(f);lsOpen(f,id);ui.add=null;ui.mine=0;S.tab="army";scrollTo(0,0)},
  tab(t){S.tab=t;ui.add=null;ui.mine=0;ui.sure="";ui.q=""},
  setfac(f){S.fac=f},
  moon(i){G().fp=+i},
@@ -1172,7 +1193,7 @@ const A={
  rein(k){const x=X(k);x.d=0;x.rp=1;x.cb=0;x.st="field";x.pl="";act(k).m="d";G().used[tk()+"|rein"]=1;toast(nm(x)+" is back.")},
  mine(v){ui.mine=+v;ui.q=""},
  own(id,n){const u=UD[id],st=u.sz;S.own[id]=Math.max(0,(S.own[id]||0)+n*st);if(!S.own[id])delete S.own[id]},
- auto(z){const b=autoList(S.fac,+z);if(!b)return toast("You need at least one Hero to lead the army.");const l=newList(),o=S.lists[S.fac];l.size=+z;l.tac=[...o.tac];l.form=o.form;l.regs=b.map(g=>({u:g.map(x=>inst(x.id,x.rf))}));S.lists[S.fac]=l;ui.mine=0;toast(`Built ${total(l)} of ${(+z).toLocaleString("en-GB")} points from your models.`)},
+ auto(z){const b=autoList(S.fac,+z);if(!b)return toast("You need at least one Hero to lead the army.");const l=newList(),o=S.lists[S.fac];l.size=+z;l.tac=[...o.tac];l.form=o.form;l.regs=b.map(g=>({u:g.map(x=>inst(x.id,x.rf))}));if(allU(o).length){pinD(S.fac);lsAdd(S.fac,lsName(S.fac,"From my models"),l)}else S.lists[S.fac]=l;ui.mine=0;toast(`Built ${total(l)} of ${(+z).toLocaleString("en-GB")} points from your models.`)},
  lesson(){ui.les=0;ui.L={};S.tab="play"},
  lquit(){ui.les=null},
  lsp(){ui.les=null;if(!S.game)S.kind="sp"},
@@ -1186,8 +1207,8 @@ const A={
   if(s.r==="mysave"){const r=R(L.back);L.took=r.filter(x=>x<3).length;ui.ld=[r,3]}
   if(L.dead!=null&&L.back==null)L.back=R((10-L.dead)*2+1).filter(x=>x>3).map(d6).filter(x=>x>4).length;
   ui.les++},
- ed(f){S.fac=f;S.tab="army"},
- samp(f){const t=S.tab,o=S.fac;S.fac=f;A.sample();S.fac=o;S.tab=t;if(!S.fac)S.fac=f},
+ ed(f,id){S.fac=f;pinD(f);lsOpen(f,id);S.tab="army"},
+ samp(f,id){const t=S.tab,o=S.fac;S.fac=f;pinD(f);lsOpen(f,id);A.sample();S.fac=o;S.tab=t;if(!S.fac)S.fac=f},
  rds(n){const g=G();g.rd=Math.max(0,g.rd-1);toast(n+": 1 point spent, "+g.rd+" left.")},
  start(){S.game=newGame();undo.length=0;open={};awake()},
  undo(){const u=undo.pop();if(u)S.game=JSON.parse(u)},
@@ -1254,18 +1275,18 @@ const A={
  cn(...p){const n=+p.pop(),id=p.join(":"),c=ui.calc;c.n[id]=Math.max(0,(c.n[id]??UD[c.u].sz)+n)},
  copy(){const t=JSON.stringify(S);const el=$("bk");const f=()=>{el.value=t;el.select();toast("Select all the text and copy it.")};try{navigator.clipboard.writeText(t).then(()=>toast("Backup copied"),f)}catch(e){f()}return 1},
  restore(){const t=$("bk").value.trim();let o;try{o=JSON.parse(t)}catch(e){}
-  const good=o&&o.lists&&o.lists.skv&&o.lists.std&&(!o.fac||FACS[o.fac])&&FK4.every(f=>!o.lists[f]||[...o.lists[f].regs.flatMap(r=>r.u),...o.lists[f].aux].every(x=>UD[x.id]&&/^[uv]\d+$/.test(x.k)))&&(!o.game||o.game.u.every(x=>UD[x.id]&&/^[uv]\d+$/.test(x.k)))&&Array.isArray(o.hist)&&o.hist.every(h=>FACS[h.f]);
+  const okL=l=>l&&Array.isArray(l.regs)&&Array.isArray(l.aux)&&[...l.regs.flatMap(q=>q.u),...l.aux].every(x=>UD[x.id]&&/^[uv]\d+$/.test(x.k)),good=o&&(!o.sv||Object.entries(o.sv).every(([f,a])=>!FACS[f]||Array.isArray(a)&&a.every(e=>/^[al]\d+$/.test(e.id)&&typeof e.n==="string"&&(!e.l||okL(e.l)))))&&o.lists&&o.lists.skv&&o.lists.std&&(!o.fac||FACS[o.fac])&&FK4.every(f=>!o.lists[f]||[...o.lists[f].regs.flatMap(r=>r.u),...o.lists[f].aux].every(x=>UD[x.id]&&/^[uv]\d+$/.test(x.k)))&&(!o.game||o.game.u.every(x=>UD[x.id]&&/^[uv]\d+$/.test(x.k)))&&Array.isArray(o.hist)&&o.hist.every(h=>FACS[h.f]);
   if(!good){toast("That isn't a complete backup.");return 1}if(o.game&&o.game.duo&&!(o.game.o&&o.game.o.u.every(x=>UD[x.id]&&/^[uv]\d+$/.test(x.k)))){toast("That isn't a complete backup.");return 1}S=fill(o);undo.length=0;toast("Backup restored")}};
 const pick=e=>{const s=e.closest("[data-side]");return s?+s.dataset.side:0};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const[n,...p]=b.dataset.a.split(":");
- if(n!=="quit")ui.sure="";
+ if(n!=="quit"&&n!=="ldel")ui.sure="";
  P=pick(b);const snap=GA.has(n)&&S.game?JSON.stringify(S.game):null;rolled=false;const r=A[n](...p);P=0;
  if(rolled&&snap&&n!=="start"){undo.length=0}
  else if(snap&&JSON.stringify(S.game)!==snap){undo.push(snap);if(undo.length>40)undo.shift()}
  if(r!==1)render()});
 document.addEventListener("change",e=>{const c=e.target.dataset.c;if(!c)return;P=pick(e.target);const v=e.target.value,g=G();
  const m=c.match(/^(ht|art|ban|ltac|tac|otac)([01])$/);
- if(/^cs\d$/.test(c))ui[c]=v;else if(c==="rlu"){g.rly={...(g.rly||{}),k:v}}else if(c.startsWith("ut~")){const[,i,...q]=c.split("~"),key=q.join("~"),I=uInfo(key),pq=parse(I.t,false);uE(key,i,e=>{if(e.ap)return;e.to=v;e.n=I.n;e.t=tNow();e.u=/until your next turn/i.test(I.t)?1:0;e.b=/(rest of|for|all) (the )?battle/i.test(I.t)?1:0;e.need=pq.need||0;e.no=pq.k&&!/get|has|have|can|-1|\+1/.test(I.t)?1:0})}else if(c==="ml")g.ml=+v;else if(c==="realm")S.game.realm=v;else if(c==="tws")S.game.tw[cur().r]=+v;else if(c==="reg"||c==="enh")g[c]=+v;else if(c==="sp0"||c==="sp1")S.sp[+c[2]]=v;else if(c==="sfac"){S.fac=v;ui.calc={}}else if(c==="d0"||c==="d1")S.d[+c[1]]=v;else if(/^ctg-/.test(c)){act(c.slice(4)).ct=v;if(v)X(v).cb=1}
+ if(/^cs\d$/.test(c))ui[c]=v;else if(c==="rlu"){g.rly={...(g.rly||{}),k:v}}else if(c.startsWith("ut~")){const[,i,...q]=c.split("~"),key=q.join("~"),I=uInfo(key),pq=parse(I.t,false);uE(key,i,e=>{if(e.ap)return;e.to=v;e.n=I.n;e.t=tNow();e.u=/until your next turn/i.test(I.t)?1:0;e.b=/(rest of|for|all) (the )?battle/i.test(I.t)?1:0;e.need=pq.need||0;e.no=pq.k&&!/get|has|have|can|-1|\+1/.test(I.t)?1:0})}else if(c==="ml")g.ml=+v;else if(c==="realm")S.game.realm=v;else if(c==="tws")S.game.tw[cur().r]=+v;else if(c==="reg"||c==="enh")g[c]=+v;else if(c==="sp0"||c==="sp1")S.sp[+c[2]]=v;else if(c==="sfac"){S.fac=v;ui.calc={}}else if(c==="d0"||c==="d1"){S.d[+c[1]]=v;S.dp[+c[1]]=""}else if(c==="ls"){pinD(S.fac);lsOpen(S.fac,v)}else if(c==="dl0"||c==="dl1"){pinD(S.d[+c[2]]);S.dp[+c[2]]=v}else if(/^ctg-/.test(c)){act(c.slice(4)).ct=v;if(v)X(v).cb=1}
  else if(m){if(m[1]==="ltac")L().tac[+m[2]]=v;else if(/tac/.test(m[1]))g[m[1]][+m[2]]=v;else{L()[m[1]][+m[2]]=v;if(m[2]==="0"&&!v)L()[m[1]][1]=""}}
  else if(c==="form")L().form=+v;else if(/^f(sv|wd|tk|re|dg|ew)$/.test(c)){const k={fsv:"sv",fwd:"wd",ftk:"tk",fre:"re",fdg:"dg",few:"ew"}[c];g.atk[k]=k==="tk"||k==="dg"?v:+v}else if(c==="fewer"||c==="eye"||c==="plan"){g[c]=v;if(c==="eye"){g.da=g.ht[0]==="Favoured of the Pantheon"&&g.ht[1]===v&&v?3:0}}
  else if(c==="plu")ui.plu=v;else if(c==="dn"||c==="dt")ui[c]=+v;
@@ -1275,7 +1296,7 @@ document.addEventListener("change",e=>{const c=e.target.dataset.c;if(!c)return;P
 let keys=false;document.addEventListener("keydown",()=>keys=true,true);["pointerdown","touchstart"].forEach(t=>document.addEventListener(t,()=>keys=false,true));
 document.addEventListener("input",e=>{const c=e.target.dataset.i;if(!c)return;const v=e.target.value;
  P=pick(e.target);if(c==="q"){ui.q=v;const p=e.target.selectionStart;render();$("q").focus();$("q").setSelectionRange(p,p)}
- else if(c==="fx"||c==="fs")ui[c]=v;else if(c==="dw"||c==="dm"){G().atk[c==="dw"?"w":"mo"]=v;save()}else if(c==="extra"){L().extra=Math.max(0,+v||0);save()}else{S.game[c]=v;save()}P=0});
+ else if(c==="fx"||c==="fs")ui[c]=v;else if(c==="dw"||c==="dm"){G().atk[c==="dw"?"w":"mo"]=v;save()}else if(c==="lname"){const a=S.sv[S.fac],e2=a.find(q=>q.id===S.si[S.fac]);e2.n=v.trim()||FACS[S.fac].n+" list";const o=$("ls")?.selectedOptions?.[0];if(o)o.textContent=lsLab(S.fac,e2);save()}else if(c==="extra"){L().extra=Math.max(0,+v||0);save()}else{S.game[c]=v;save()}P=0});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&/^(fx|fs)$/.test(e.target.id)){e.preventDefault();document.querySelector('[data-a="fnext"]')?.click()}});
 /* ---------- RULES THAT APPLY THEMSELVES ----------
 s: "a" helps the attacker, "d" helps the defender. m: "m" melee, "r" shooting, "" both.
@@ -1521,7 +1542,6 @@ Object.assign(A,{
 if(window.RC_OFFLINE&&"serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(()=>{ui.off="Ready. This app now opens without the internet, and updates itself when you're back online.";if(S.tab==="tools")render()}).catch(()=>{});
 render();
 }
-
 </script>
 </body>
 </html>
